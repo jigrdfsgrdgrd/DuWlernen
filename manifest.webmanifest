@@ -1,0 +1,25 @@
+{
+  "name": "DuW — Daten & Wahrscheinlichkeit",
+  "short_name": "DuW Lernen",
+  "description": "Entspannte, motivierende Lernrunden für Daten und Wahrscheinlichkeiten.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F3EC",
+  "theme_color": "#F7F3EC",
+  "icons": [
+    {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
