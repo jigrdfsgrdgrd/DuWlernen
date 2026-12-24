@@ -1,6 +1,7 @@
 /* ==========================================================================
-   DuW Lernen — App Engine
-   Smart weighted randomization, localStorage + cookie persistence, iOS UX
+   DuW Lernen — App Engine (v2)
+   Tabs (Üben · Videos · Themen), 84 randomized cards, explainer video player,
+   daily goal ring, localStorage + cookie persistence
    ========================================================================== */
 
 (function () {
@@ -9,8 +10,11 @@
   const STORAGE_KEY = 'duw_lernen_progress_v1';
   const COOKIE_KEY = 'duw_prog_v1';
   const ROUND_SIZE = 8;
+  const DAILY_GOAL = 8;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 26; // r = 26
 
   const TOPICS = window.DUW_TOPICS || [];
+  const VIDEOS = window.DUW_VIDEOS || [];
   const QUESTIONS = window.DUW_QUESTIONS || [];
 
   const HERO_POOL = [
@@ -21,15 +25,18 @@
     { img: './assets/handwriting.jpg', caption: 'Bedingte Wahrscheinlichkeit klar im Blick' }
   ];
 
-  // -------------------- Persistence (localStorage + Cookie Backup) --------------------
+  // -------------------- Persistence --------------------
 
   function defaultProgress() {
     return {
-      mastered: [],   // array of question IDs answered right most recently
-      missed: [],     // array of question IDs to prioritize
-      seen: [],       // all seen question IDs
+      mastered: [],
+      missed: [],
+      seen: [],
+      watchedVideos: [],
       streak: 0,
-      lastDate: null, // YYYY-MM-DD
+      lastDate: null,
+      todayDate: null,
+      todayCount: 0,
       totalAnswered: 0
     };
   }
@@ -46,25 +53,22 @@
 
   function loadProgress() {
     let raw = null;
-    try {
-      raw = localStorage.getItem(STORAGE_KEY);
-    } catch (_) {}
-
-    if (!raw) {
-      raw = readCookie(COOKIE_KEY);
-    }
-
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    if (!raw) raw = readCookie(COOKIE_KEY);
     if (!raw) return defaultProgress();
 
     try {
-      const parsed = JSON.parse(raw);
+      const p = JSON.parse(raw);
       return {
-        mastered: Array.isArray(parsed.mastered) ? parsed.mastered : [],
-        missed: Array.isArray(parsed.missed) ? parsed.missed : [],
-        seen: Array.isArray(parsed.seen) ? parsed.seen : [],
-        streak: Number.isFinite(parsed.streak) ? parsed.streak : 0,
-        lastDate: typeof parsed.lastDate === 'string' ? parsed.lastDate : null,
-        totalAnswered: Number.isFinite(parsed.totalAnswered) ? parsed.totalAnswered : 0
+        mastered: Array.isArray(p.mastered) ? p.mastered : [],
+        missed: Array.isArray(p.missed) ? p.missed : [],
+        seen: Array.isArray(p.seen) ? p.seen : [],
+        watchedVideos: Array.isArray(p.watchedVideos) ? p.watchedVideos : [],
+        streak: Number.isFinite(p.streak) ? p.streak : 0,
+        lastDate: typeof p.lastDate === 'string' ? p.lastDate : null,
+        todayDate: typeof p.todayDate === 'string' ? p.todayDate : null,
+        todayCount: Number.isFinite(p.todayCount) ? p.todayCount : 0,
+        totalAnswered: Number.isFinite(p.totalAnswered) ? p.totalAnswered : 0
       };
     } catch (_) {
       return defaultProgress();
@@ -73,43 +77,43 @@
 
   function saveProgress(prog) {
     const json = JSON.stringify(prog);
-    try {
-      localStorage.setItem(STORAGE_KEY, json);
-    } catch (_) {}
-    try {
-      // Compact cookie backup (keeps well within 4KB limit)
-      writeCookie(COOKIE_KEY, json, 180);
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {}
+    try { writeCookie(COOKIE_KEY, json, 180); } catch (_) {}
   }
 
   function todayIso() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function yesterdayIso() {
     const d = new Date(Date.now() - 864e5);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function bumpStreak(prog) {
+  function bumpDailyActivity(prog) {
     const today = todayIso();
-    if (prog.lastDate === today) return;
-    if (prog.lastDate === yesterdayIso()) {
-      prog.streak = (prog.streak || 0) + 1;
-    } else {
-      prog.streak = 1;
+    if (prog.todayDate !== today) {
+      prog.todayDate = today;
+      prog.todayCount = 0;
     }
-    prog.lastDate = today;
+    prog.todayCount += 1;
+
+    if (prog.lastDate !== today) {
+      if (prog.lastDate === yesterdayIso()) {
+        prog.streak = (prog.streak || 0) + 1;
+      } else {
+        prog.streak = 1;
+      }
+      prog.lastDate = today;
+    }
   }
 
-  // -------------------- Shuffle & Smart Round Selection --------------------
+  function getTodayCount(prog) {
+    return prog.todayDate === todayIso() ? (prog.todayCount || 0) : 0;
+  }
+
+  // -------------------- Randomization & Deck Builder --------------------
 
   function shuffle(list) {
     const arr = list.slice();
@@ -159,14 +163,12 @@
       takeFrom(unseenPool, target);
       takeFrom(masteredPool, target);
     } else {
-      // Mix missed (up to 3), unseen (majority), and a light touch of mastered for variety
       takeFrom(missedPool, Math.min(3, Math.ceil(target / 3)));
       takeFrom(unseenPool, target);
       takeFrom(missedPool, target);
       takeFrom(masteredPool, target);
     }
 
-    // Shuffle final selection, then gently float an approachable card to slot 0 for a motivating start
     const finalDeck = shuffle(picked);
     const firstEasyIdx = finalDeck.findIndex((q) => q.easy);
     if (firstEasyIdx > 0) {
@@ -178,35 +180,68 @@
   // -------------------- State --------------------
 
   let progress = loadProgress();
+  let activeTab = 'home';
+  let activeVideo = null;
+  let playerReturnTab = 'videos';
   let session = {
     mode: 'mix',
     topicId: null,
     deck: [],
+    results: [], // null | 'right' | 'wrong'
     index: 0,
     correctCount: 0,
     answeredCurrent: false
   };
 
-  // -------------------- DOM References --------------------
+  // -------------------- DOM --------------------
 
   const el = {
     viewHome: document.getElementById('view-home'),
+    viewVideos: document.getElementById('view-videos'),
+    viewTopics: document.getElementById('view-topics'),
+    viewPlayer: document.getElementById('view-player'),
     viewQuiz: document.getElementById('view-quiz'),
     viewSummary: document.getElementById('view-summary'),
+    tabBar: document.getElementById('tab-bar'),
+    tabItems: document.querySelectorAll('.tab-item'),
 
     heroImg: document.getElementById('hero-img'),
     heroCaption: document.getElementById('hero-caption'),
-    homeProgressText: document.getElementById('home-progress-text'),
-    homeStreakText: document.getElementById('home-streak-text'),
+    heroStreakPill: document.getElementById('hero-streak-pill'),
+    homeRingFg: document.getElementById('home-ring-fg'),
     homeProgressPct: document.getElementById('home-progress-pct'),
-    homeProgressFill: document.getElementById('home-progress-fill'),
+    homeProgressText: document.getElementById('home-progress-text'),
+    homeDailyText: document.getElementById('home-daily-text'),
     btnStartMix: document.getElementById('btn-start-mix'),
     btnStartReview: document.getElementById('btn-start-review'),
     reviewBtnLabel: document.getElementById('review-btn-label'),
-    topicsList: document.getElementById('topics-list'),
+
+    btnSeeAllVideos: document.getElementById('btn-see-all-videos'),
+    btnSeeAllTopics: document.getElementById('btn-see-all-topics'),
+    homeVideoSpotlight: document.getElementById('home-video-spotlight'),
+    spotlightImg: document.getElementById('spotlight-img'),
+    spotlightDur: document.getElementById('spotlight-dur'),
+    spotlightTitle: document.getElementById('spotlight-title'),
+    spotlightSub: document.getElementById('spotlight-sub'),
+    homeTopicsPreview: document.getElementById('home-topics-preview'),
+
+    videosWatchedBadge: document.getElementById('videos-watched-badge'),
+    videosList: document.getElementById('videos-list'),
+
+    topicsTotalBadge: document.getElementById('topics-total-badge'),
+    topicsCatalog: document.getElementById('topics-catalog'),
+
+    btnPlayerBack: document.getElementById('btn-player-back'),
+    playerTopicLabel: document.getElementById('player-topic-label'),
+    playerDuration: document.getElementById('player-duration'),
+    videoEl: document.getElementById('video-el'),
+    playerTitle: document.getElementById('player-title'),
+    playerSub: document.getElementById('player-sub'),
+    playerTakeaway: document.getElementById('player-takeaway'),
+    btnPracticeFromVideo: document.getElementById('btn-practice-from-video'),
 
     btnQuizBack: document.getElementById('btn-quiz-back'),
-    quizProgressFill: document.getElementById('quiz-progress-fill'),
+    quizDots: document.getElementById('quiz-dots'),
     quizCounter: document.getElementById('quiz-counter'),
     questionCard: document.getElementById('question-card'),
     cardImg: document.getElementById('card-img'),
@@ -218,6 +253,7 @@
     feedbackBox: document.getElementById('feedback-box'),
     feedbackHeadline: document.getElementById('feedback-headline'),
     feedbackText: document.getElementById('feedback-text'),
+    btnFeedbackVideo: document.getElementById('btn-feedback-video'),
     btnNext: document.getElementById('btn-next'),
 
     summaryImg: document.getElementById('summary-img'),
@@ -231,20 +267,46 @@
     btnCloseInfo: document.getElementById('btn-close-info'),
     modalInfo: document.getElementById('modal-info'),
     statMastered: document.getElementById('stat-mastered'),
-    statSeen: document.getElementById('stat-seen'),
+    statVideos: document.getElementById('stat-videos'),
     statStreak: document.getElementById('stat-streak'),
     btnResetProgress: document.getElementById('btn-reset-progress')
   };
 
-  // -------------------- View Switching --------------------
+  // -------------------- Navigation --------------------
 
-  function showView(viewEl) {
-    [el.viewHome, el.viewQuiz, el.viewSummary].forEach((v) => v.classList.remove('view-active'));
+  function stopVideoPlayback() {
+    try {
+      el.videoEl.pause();
+    } catch (_) {}
+  }
+
+  function showView(viewEl, showTabs) {
+    stopVideoPlayback();
+    [el.viewHome, el.viewVideos, el.viewTopics, el.viewPlayer, el.viewQuiz, el.viewSummary]
+      .forEach((v) => v.classList.remove('view-active'));
     viewEl.classList.add('view-active');
+    el.tabBar.classList.toggle('hidden', !showTabs);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  // -------------------- Home Rendering --------------------
+  function switchTab(tabName) {
+    activeTab = tabName;
+    el.tabItems.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    if (tabName === 'home') {
+      renderHome();
+      showView(el.viewHome, true);
+    } else if (tabName === 'videos') {
+      renderVideosList();
+      showView(el.viewVideos, true);
+    } else if (tabName === 'topics') {
+      renderTopicsCatalog();
+      showView(el.viewTopics, true);
+    }
+  }
+
+  // -------------------- Render: Home --------------------
 
   function renderHome() {
     const hero = HERO_POOL[Math.floor(Math.random() * HERO_POOL.length)];
@@ -257,29 +319,49 @@
 
     el.homeProgressText.textContent = `${masteredCount} von ${total} Karten sicher`;
     el.homeProgressPct.textContent = `${pct}%`;
-    el.homeProgressFill.style.width = `${pct}%`;
+
+    const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+    el.homeRingFg.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    el.homeRingFg.style.strokeDashoffset = String(offset);
+
+    const todayDone = getTodayCount(progress);
+    if (todayDone >= DAILY_GOAL) {
+      el.homeDailyText.textContent = `Tagesziel erreicht (${todayDone} Karten heute)`;
+    } else {
+      el.homeDailyText.textContent = `Heute ${todayDone} von ${DAILY_GOAL} Karten · ca. 3 Minuten`;
+    }
 
     if (progress.streak > 0) {
       const tag = progress.streak === 1 ? 'Tag' : 'Tage';
-      el.homeStreakText.textContent = `${progress.streak} ${tag} am Stück geübt`;
-    } else if (progress.seen.length > 0) {
-      el.homeStreakText.textContent = `${progress.seen.length} Fragen schon angeschaut`;
+      el.heroStreakPill.textContent = `${progress.streak} ${tag} am Stück`;
     } else {
-      el.homeStreakText.textContent = 'Bereit für eine entspannte 3-Minuten-Runde';
+      el.heroStreakPill.textContent = 'Jede Runde frisch gemischt';
     }
 
     if (progress.missed.length > 0) {
       el.btnStartReview.classList.remove('hidden');
-      const n = progress.missed.length;
-      el.reviewBtnLabel.textContent = `Unsichere Karten üben (${n})`;
+      el.reviewBtnLabel.textContent = `Unsichere Karten üben (${progress.missed.length})`;
     } else {
       el.btnStartReview.classList.add('hidden');
     }
 
-    const masteredSet = new Set(progress.mastered);
-    el.topicsList.innerHTML = '';
+    // Featured video: pick first unwatched video, else random
+    const watchedSet = new Set(progress.watchedVideos);
+    const nextVideo = VIDEOS.find((v) => !watchedSet.has(v.id)) || VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
+    if (nextVideo) {
+      el.spotlightImg.src = nextVideo.poster;
+      el.spotlightDur.textContent = nextVideo.duration;
+      el.spotlightTitle.textContent = nextVideo.title;
+      el.spotlightSub.textContent = watchedSet.has(nextVideo.id)
+        ? 'Bereits angesehen · Nochmal abspielen'
+        : 'Mit deutscher Erklärung & Untertiteln';
+      el.homeVideoSpotlight.onclick = () => openVideoPlayer(nextVideo, 'home');
+    }
 
-    TOPICS.forEach((topic) => {
+    // 4 quick-pick topic cards on Home
+    const masteredSet = new Set(progress.mastered);
+    el.homeTopicsPreview.innerHTML = '';
+    TOPICS.slice(0, 4).forEach((topic) => {
       const qs = QUESTIONS.filter((q) => q.topic === topic.id);
       const done = qs.filter((q) => masteredSet.has(q.id)).length;
       const ratio = qs.length > 0 ? Math.round((done / qs.length) * 100) : 0;
@@ -298,33 +380,161 @@
             <span>${ratio}%</span>
           </div>
           <div class="topic-mini-bar">
-            <div class="topic-mini-fill" style="width: ${ratio}%"></div>
+            <div class="topic-mini-fill" style="width: ${ratio}%; background: ${topic.accent || '#27533E'}"></div>
           </div>
         </div>
       `;
       btn.addEventListener('click', () => startSession('topic', topic.id));
-      el.topicsList.appendChild(btn);
+      el.homeTopicsPreview.appendChild(btn);
+    });
+  }
+
+  // -------------------- Render: Videos Tab & Player --------------------
+
+  function renderVideosList() {
+    const watchedSet = new Set(progress.watchedVideos);
+    el.videosWatchedBadge.textContent = `${watchedSet.size} / ${VIDEOS.length} gesehen`;
+    el.videosList.innerHTML = '';
+
+    VIDEOS.forEach((vid) => {
+      const watched = watchedSet.has(vid.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'video-card';
+      btn.innerHTML = `
+        <div class="video-card-media">
+          <img src="${vid.poster}" alt="" loading="lazy" />
+          <div class="media-scrim"></div>
+          <span class="topic-pill">${topicLabel(vid.topic)}</span>
+          ${watched ? '<span class="watched-pill">Gesehen ✓</span>' : ''}
+          <div class="play-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>
+          </div>
+          <span class="dur-pill">${vid.duration}</span>
+        </div>
+        <div class="video-card-body">
+          <h2 class="video-card-title">${vid.title}</h2>
+          <p class="video-card-sub">${vid.subtitle}</p>
+        </div>
+      `;
+      btn.addEventListener('click', () => openVideoPlayer(vid, 'videos'));
+      el.videosList.appendChild(btn);
+    });
+  }
+
+  function openVideoPlayer(vid, returnTo) {
+    activeVideo = vid;
+    playerReturnTab = returnTo || 'videos';
+
+    el.playerTopicLabel.textContent = topicLabel(vid.topic);
+    el.playerDuration.textContent = vid.duration;
+    el.playerTitle.textContent = vid.title;
+    el.playerSub.textContent = vid.subtitle;
+    el.playerTakeaway.textContent = vid.takeaway;
+
+    el.videoEl.poster = vid.poster;
+    el.videoEl.src = vid.src;
+    el.videoEl.load();
+
+    showView(el.viewPlayer, false);
+  }
+
+  el.videoEl.addEventListener('ended', () => {
+    if (activeVideo && !progress.watchedVideos.includes(activeVideo.id)) {
+      progress.watchedVideos.push(activeVideo.id);
+      saveProgress(progress);
+    }
+  });
+
+  el.videoEl.addEventListener('play', () => {
+    // Also mark watched once user plays > half or finishes (helpful on iOS)
+    if (activeVideo && !progress.watchedVideos.includes(activeVideo.id)) {
+      const checkHalf = () => {
+        if (el.videoEl.duration > 0 && el.videoEl.currentTime / el.videoEl.duration >= 0.45) {
+          if (!progress.watchedVideos.includes(activeVideo.id)) {
+            progress.watchedVideos.push(activeVideo.id);
+            saveProgress(progress);
+          }
+          el.videoEl.removeEventListener('timeupdate', checkHalf);
+        }
+      };
+      el.videoEl.addEventListener('timeupdate', checkHalf);
+    }
+  });
+
+  // -------------------- Render: Topics Catalog --------------------
+
+  function renderTopicsCatalog() {
+    el.topicsTotalBadge.textContent = `${QUESTIONS.length} Karten`;
+    const masteredSet = new Set(progress.mastered);
+    el.topicsCatalog.innerHTML = '';
+
+    TOPICS.forEach((topic) => {
+      const qs = QUESTIONS.filter((q) => q.topic === topic.id);
+      const done = qs.filter((q) => masteredSet.has(q.id)).length;
+      const ratio = qs.length > 0 ? Math.round((done / qs.length) * 100) : 0;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'catalog-card';
+      btn.innerHTML = `
+        <div class="catalog-thumb">
+          <img src="${topic.image}" alt="" loading="lazy" />
+        </div>
+        <div class="catalog-body">
+          <h2 class="catalog-title">${topic.title}</h2>
+          <p class="catalog-caption">${topic.caption}</p>
+          <div class="topic-meta-row" style="margin-bottom: 5px;">
+            <span>${done} von ${qs.length} sicher</span>
+            <span>${ratio}%</span>
+          </div>
+          <div class="topic-mini-bar">
+            <div class="topic-mini-fill" style="width: ${ratio}%; background: ${topic.accent || '#27533E'}"></div>
+          </div>
+        </div>
+      `;
+      btn.addEventListener('click', () => startSession('topic', topic.id));
+      el.topicsCatalog.appendChild(btn);
     });
   }
 
   // -------------------- Quiz Flow --------------------
 
+  function topicLabel(topicId) {
+    const found = TOPICS.find((t) => t.id === topicId);
+    return found ? found.shortTitle : 'DuW';
+  }
+
+  function findVideoForTopic(topicId) {
+    if (topicId === 'pandas') return VIDEOS.find((v) => v.id === 'vid-slicing') || null;
+    return VIDEOS.find((v) => v.topic === topicId) || null;
+  }
+
   function startSession(mode, topicId) {
+    const deck = buildRound(mode, topicId);
     session = {
       mode,
       topicId: topicId || null,
-      deck: buildRound(mode, topicId),
+      deck,
+      results: new Array(deck.length).fill(null),
       index: 0,
       correctCount: 0,
       answeredCurrent: false
     };
-    showView(el.viewQuiz);
+    showView(el.viewQuiz, false);
     renderQuestion();
   }
 
-  function topicLabel(topicId) {
-    const found = TOPICS.find((t) => t.id === topicId);
-    return found ? found.shortTitle : 'DuW';
+  function renderDots() {
+    el.quizDots.innerHTML = '';
+    session.deck.forEach((_, idx) => {
+      const dot = document.createElement('span');
+      dot.className = 'quiz-dot';
+      if (session.results[idx] === 'right') dot.classList.add('is-right');
+      else if (session.results[idx] === 'wrong') dot.classList.add('is-wrong');
+      else if (idx === session.index) dot.classList.add('is-current');
+      el.quizDots.appendChild(dot);
+    });
   }
 
   function renderVisual(visual) {
@@ -359,6 +569,21 @@
         .map((v, i) => `<div class="matrix-cell${hiSet.has(i) ? ' hi' : ''}">${v}</div>`)
         .join('');
       el.cardVisual.innerHTML = `<div class="matrix-grid">${cells}</div>`;
+    } else if (visual.type === 'boxplot') {
+      el.cardVisual.innerHTML = `
+        <div class="mini-boxplot">
+          <div class="mini-bp-row">
+            <div class="mini-bp-whisker left"></div>
+            <div class="mini-bp-box"></div>
+            <div class="mini-bp-whisker right"></div>
+          </div>
+          <div class="mini-bp-labels">
+            <span>${visual.q1}</span>
+            <span>${visual.med}</span>
+            <span>${visual.q3}</span>
+          </div>
+        </div>
+      `;
     }
   }
 
@@ -370,12 +595,9 @@
     }
 
     session.answeredCurrent = false;
+    el.quizCounter.textContent = `${session.index + 1} / ${session.deck.length}`;
+    renderDots();
 
-    const total = session.deck.length;
-    el.quizCounter.textContent = `${session.index + 1} / ${total}`;
-    el.quizProgressFill.style.width = `${(session.index / total) * 100}%`;
-
-    // Re-trigger subtle entrance animation on the card
     el.questionCard.style.animation = 'none';
     void el.questionCard.offsetWidth;
     el.questionCard.style.animation = '';
@@ -387,7 +609,6 @@
 
     renderVisual(q.visual);
 
-    // Shuffle options so user never memorizes answer slot A/B/C/D
     const indexedOptions = q.options.map((text, idx) => ({
       text,
       isCorrect: idx === q.correct
@@ -415,6 +636,7 @@
 
     el.feedbackBox.classList.add('hidden');
     el.feedbackBox.classList.remove('is-wrong');
+    el.btnFeedbackVideo.classList.add('hidden');
     el.btnNext.classList.add('hidden');
   }
 
@@ -423,8 +645,10 @@
     session.answeredCurrent = true;
 
     const isRight = selectedBtn.dataset.correct === '1';
-    const buttons = el.optionsContainer.querySelectorAll('.option-btn');
+    session.results[session.index] = isRight ? 'right' : 'wrong';
+    renderDots();
 
+    const buttons = el.optionsContainer.querySelectorAll('.option-btn');
     buttons.forEach((btn) => {
       btn.disabled = true;
       const btnCorrect = btn.dataset.correct === '1';
@@ -441,44 +665,41 @@
       }
     });
 
-    // Update persistent progress
-    if (!progress.seen.includes(q.id)) {
-      progress.seen.push(q.id);
-    }
+    if (!progress.seen.includes(q.id)) progress.seen.push(q.id);
     progress.totalAnswered += 1;
-    bumpStreak(progress);
+    bumpDailyActivity(progress);
 
     if (isRight) {
       session.correctCount += 1;
-      if (!progress.mastered.includes(q.id)) {
-        progress.mastered.push(q.id);
-      }
+      if (!progress.mastered.includes(q.id)) progress.mastered.push(q.id);
       progress.missed = progress.missed.filter((id) => id !== q.id);
     } else {
-      if (!progress.missed.includes(q.id)) {
-        progress.missed.push(q.id);
-      }
+      if (!progress.missed.includes(q.id)) progress.missed.push(q.id);
       progress.mastered = progress.mastered.filter((id) => id !== q.id);
     }
     saveProgress(progress);
 
-    // Feedback
     el.feedbackBox.classList.remove('hidden');
     if (isRight) {
       el.feedbackBox.classList.remove('is-wrong');
       el.feedbackHeadline.textContent = 'Genau richtig';
+      el.btnFeedbackVideo.classList.add('hidden');
     } else {
       el.feedbackBox.classList.add('is-wrong');
       el.feedbackHeadline.textContent = 'Gut zu wissen';
+      const relVid = findVideoForTopic(q.topic);
+      if (relVid) {
+        el.btnFeedbackVideo.classList.remove('hidden');
+        el.btnFeedbackVideo.onclick = () => openVideoPlayer(relVid, 'videos');
+      } else {
+        el.btnFeedbackVideo.classList.add('hidden');
+      }
     }
     el.feedbackText.textContent = q.explanation;
 
     const isLast = session.index >= session.deck.length - 1;
     el.btnNext.textContent = isLast ? 'Ergebnis ansehen' : 'Weiter';
     el.btnNext.classList.remove('hidden');
-
-    // Fill progress bar for the just-completed question
-    el.quizProgressFill.style.width = `${((session.index + 1) / session.deck.length) * 100}%`;
   }
 
   function advanceQuestion() {
@@ -504,24 +725,24 @@
 
     if (ratio === 1) {
       el.summaryTitle.textContent = 'Perfekte Runde';
-      el.summaryNote.textContent = 'Alles sitzt – du kannst entspannt die nächste kurze Runde starten oder eine Pause machen.';
+      el.summaryNote.textContent = 'Alles sitzt – du kannst entspannt noch eine Runde starten oder ein Kurzvideo ansehen.';
     } else if (ratio >= 0.7) {
       el.summaryTitle.textContent = 'Richtig gut gemacht';
-      el.summaryNote.textContent = 'Die meisten Fragen liefen schon wie von selbst. Die offenen Karten mischen wir beim nächsten Mal automatisch wieder unter.';
+      el.summaryNote.textContent = 'Die meisten Fragen liefen schon wie von selbst. Offene Karten mischen wir beim nächsten Mal automatisch wieder unter.';
     } else {
       el.summaryTitle.textContent = 'Starker Einstieg';
-      el.summaryNote.textContent = 'Jede falsche Karte ist jetzt gemerkt und taucht später wieder auf, bis sie genauso leicht fällt.';
+      el.summaryNote.textContent = 'Jede unsichere Karte ist jetzt gemerkt – schau gern kurz im Video-Tab vorbei, danach fallen sie ganz leicht.';
     }
 
     el.summaryScoreLine.textContent = `${right} von ${total} Fragen richtig beantwortet`;
-    showView(el.viewSummary);
+    showView(el.viewSummary, false);
   }
 
   // -------------------- Info / Settings Sheet --------------------
 
   function openModal() {
     el.statMastered.textContent = String(progress.mastered.length);
-    el.statSeen.textContent = String(progress.seen.length);
+    el.statVideos.textContent = `${progress.watchedVideos.length}/${VIDEOS.length}`;
     el.statStreak.textContent = String(progress.streak || 0);
     el.modalInfo.classList.remove('hidden');
   }
@@ -530,7 +751,7 @@
     el.modalInfo.classList.add('hidden');
   }
 
-  // -------------------- Touch Swipe Left for Next Card --------------------
+  // -------------------- Swipe Left in Quiz --------------------
 
   let touchStartX = 0;
   let touchStartY = 0;
@@ -545,26 +766,31 @@
     if (!session.answeredCurrent || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
-    if (dx < -65 && Math.abs(dy) < 55) {
-      advanceQuestion();
-    }
+    if (dx < -65 && Math.abs(dy) < 55) advanceQuestion();
   }, { passive: true });
 
-  // -------------------- Event Bindings --------------------
+  // -------------------- Events --------------------
+
+  el.tabItems.forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  el.btnSeeAllVideos.addEventListener('click', () => switchTab('videos'));
+  el.btnSeeAllTopics.addEventListener('click', () => switchTab('topics'));
 
   el.btnStartMix.addEventListener('click', () => startSession('mix', null));
   el.btnStartReview.addEventListener('click', () => startSession('review', null));
-  el.btnQuizBack.addEventListener('click', () => {
-    renderHome();
-    showView(el.viewHome);
+
+  el.btnPlayerBack.addEventListener('click', () => switchTab(playerReturnTab));
+  el.btnPracticeFromVideo.addEventListener('click', () => {
+    if (activeVideo) startSession('topic', activeVideo.topic);
   });
+
+  el.btnQuizBack.addEventListener('click', () => switchTab(activeTab));
   el.btnNext.addEventListener('click', advanceQuestion);
 
   el.btnAnotherRound.addEventListener('click', () => startSession(session.mode, session.topicId));
-  el.btnSummaryHome.addEventListener('click', () => {
-    renderHome();
-    showView(el.viewHome);
-  });
+  el.btnSummaryHome.addEventListener('click', () => switchTab('home'));
 
   el.btnOpenInfo.addEventListener('click', openModal);
   el.btnCloseInfo.addEventListener('click', closeModal);
@@ -577,24 +803,21 @@
       progress = defaultProgress();
       saveProgress(progress);
       closeModal();
-      renderHome();
+      switchTab(activeTab);
     }
   });
 
-  // Keyboard support for quick testing / laptop use
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && el.viewQuiz.classList.contains('view-active') && session.answeredCurrent) {
       advanceQuestion();
     }
   });
 
-  // Register Service Worker for offline iPhone PWA support
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
-  // Initial render
-  renderHome();
+  switchTab('home');
 })();

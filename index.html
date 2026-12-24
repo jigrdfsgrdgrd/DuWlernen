@@ -9,14 +9,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DuW Lernen" />
-  <meta name="theme-color" content="#F7F3EC" />
-  <meta name="description" content="Entspannte, kurze Übungsrunden für Daten und Wahrscheinlichkeiten — optimiert fürs iPhone." />
+  <meta name="theme-color" content="#F6F1E9" />
+  <meta name="description" content="Entspannte Übungsrunden und kurze Erklärvideos für Daten und Wahrscheinlichkeiten." />
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./assets/app-icon.png" />
 
-  <!-- Classical Editorial Typography (graceful system fallbacks offline) -->
+  <!-- Classical Editorial Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -26,38 +26,43 @@
 <body>
   <div id="app" class="app-shell">
 
-    <!-- ==================== HOME VIEW ==================== -->
-    <main id="view-home" class="view view-active" aria-label="Startseite">
-      <header class="home-header">
-        <div class="brand-lockup">
-          <span class="brand-kicker">Daten &amp; Wahrscheinlichkeit</span>
-          <h1 class="brand-title">Feiertags-Runde</h1>
+    <!-- ==================== TAB 1: ÜBEN (HOME) ==================== -->
+    <main id="view-home" class="view view-tab view-active" aria-label="Üben">
+      <header class="page-header">
+        <div>
+          <span class="kicker">Daten &amp; Wahrscheinlichkeit</span>
+          <h1 class="page-title">Feiertags-Runde</h1>
         </div>
-        <button id="btn-open-info" class="icon-btn" aria-label="Einstellungen und iPhone-Hinweis" title="Fortschritt &amp; iPhone-App">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-open-info" class="icon-btn" aria-label="Einstellungen und iPhone-Hinweis">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
       </header>
 
-      <!-- Hero Card with Editorial Photo -->
+      <!-- Editorial Hero Card with Mastery Ring -->
       <section class="hero-card">
         <div class="hero-media">
-          <img id="hero-img" src="./assets/coins.jpg" alt="Münzen in warmem Morgenlicht" />
-          <div class="hero-media-scrim"></div>
-          <div class="hero-media-caption" id="hero-caption">Jede Runde neu gemischt</div>
+          <img id="hero-img" src="./assets/coins.jpg" alt="" />
+          <div class="media-scrim"></div>
+          <span class="media-badge" id="hero-streak-pill">Frisch gemischt</span>
+          <div class="hero-media-caption" id="hero-caption">Drei Münzen, ein Gedanke</div>
         </div>
+
         <div class="hero-body">
-          <div class="progress-row">
-            <div>
-              <p class="progress-label" id="home-progress-text">0 von 54 Karten sicher</p>
-              <p class="progress-sub" id="home-streak-text">Bereit für deine erste kurze Runde</p>
+          <div class="mastery-strip">
+            <div class="ring-wrap" aria-hidden="true">
+              <svg class="ring-svg" viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="26"></circle>
+                <circle id="home-ring-fg" class="ring-fg" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+              </svg>
+              <span id="home-progress-pct" class="ring-val">0%</span>
             </div>
-            <span class="progress-pct" id="home-progress-pct">0%</span>
-          </div>
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" id="home-progress-fill" style="width: 0%"></div>
+            <div class="mastery-copy">
+              <p class="mastery-title" id="home-progress-text">0 von 84 Karten sicher</p>
+              <p class="mastery-sub" id="home-daily-text">Heute 0 von 8 Karten · 3 Minuten genügen</p>
+            </div>
           </div>
 
           <div class="hero-actions">
@@ -66,20 +71,103 @@
               <span class="btn-meta">8 Fragen</span>
             </button>
             <button id="btn-start-review" class="btn-secondary hidden">
-              <span id="review-btn-label">Wiederholen</span>
+              <span id="review-btn-label">Unsichere Karten üben</span>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- Topics Grid -->
-      <section class="topics-section">
+      <!-- Featured Explainer Video Spotlight -->
+      <section class="section-block">
         <div class="section-head">
-          <h2 class="section-title">Nach Thema üben</h2>
+          <h2 class="section-title">Kurz erklärt</h2>
+          <button id="btn-see-all-videos" class="text-link" type="button">Alle Videos</button>
         </div>
-        <div id="topics-list" class="topics-grid"></div>
+        <button id="home-video-spotlight" class="spotlight-card" type="button">
+          <div class="spotlight-thumb">
+            <img id="spotlight-img" src="./assets/coins.jpg" alt="" />
+            <div class="play-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </div>
+            <span id="spotlight-dur" class="dur-pill">0:42</span>
+          </div>
+          <div class="spotlight-copy">
+            <span class="spotlight-kicker">Animiertes Kurzvideo</span>
+            <span id="spotlight-title" class="spotlight-title">Drei Münzen &amp; der Gegenereignis-Trick</span>
+            <span id="spotlight-sub" class="spotlight-sub">Mit gesprochener Erklärung &amp; Untertiteln</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Compact Topic Strip -->
+      <section class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">Direkt ein Thema wählen</h2>
+          <button id="btn-see-all-topics" class="text-link" type="button">Übersicht</button>
+        </div>
+        <div id="home-topics-preview" class="topics-grid"></div>
       </section>
     </main>
+
+    <!-- ==================== TAB 2: ERKLÄRVIDEOS ==================== -->
+    <section id="view-videos" class="view view-tab" aria-label="Erklärvideos">
+      <header class="page-header">
+        <div>
+          <span class="kicker">Verstehen statt Auswendiglernen</span>
+          <h1 class="page-title">Erklärvideos</h1>
+        </div>
+        <span id="videos-watched-badge" class="pill-counter">0 / 4</span>
+      </header>
+
+      <p class="section-intro">Kompakte 45-Sekunden-Animationen mit deutscher Erklärung und Untertiteln – ideal zum Anschauen, bevor du die Fragen dazu übst.</p>
+
+      <div id="videos-list" class="videos-list"></div>
+    </section>
+
+    <!-- ==================== TAB 3: THEMEN ==================== -->
+    <section id="view-topics" class="view view-tab" aria-label="Themenübersicht">
+      <header class="page-header">
+        <div>
+          <span class="kicker">Alle 12 Notebooks &amp; Vorlesung</span>
+          <h1 class="page-title">Themen</h1>
+        </div>
+        <span id="topics-total-badge" class="pill-counter">84 Karten</span>
+      </header>
+
+      <div id="topics-catalog" class="catalog-list"></div>
+    </section>
+
+    <!-- ==================== VIDEO PLAYER VIEW ==================== -->
+    <section id="view-player" class="view" aria-label="Video-Player">
+      <header class="quiz-topbar">
+        <button id="btn-player-back" class="icon-btn" aria-label="Zurück zu den Videos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <span id="player-topic-label" class="topbar-title">Erklärvideo</span>
+        <span id="player-duration" class="quiz-counter">0:42</span>
+      </header>
+
+      <article class="player-card">
+        <div class="video-frame">
+          <video id="video-el" controls playsinline webkit-playsinline preload="metadata"></video>
+        </div>
+        <div class="player-body">
+          <h2 id="player-title" class="player-title"></h2>
+          <p id="player-sub" class="player-sub"></p>
+
+          <div class="takeaway-box">
+            <span class="takeaway-kicker">Merksatz</span>
+            <p id="player-takeaway" class="takeaway-text"></p>
+          </div>
+
+          <button id="btn-practice-from-video" class="btn-primary">
+            <span>Passende Fragen üben</span>
+          </button>
+        </div>
+      </article>
+    </section>
 
     <!-- ==================== QUIZ VIEW ==================== -->
     <section id="view-quiz" class="view" aria-label="Übungsrunde">
@@ -90,9 +178,7 @@
           </svg>
         </button>
         <div class="quiz-progress-wrap">
-          <div class="quiz-progress-track">
-            <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 0%"></div>
-          </div>
+          <div id="quiz-dots" class="quiz-dots" aria-hidden="true"></div>
         </div>
         <span id="quiz-counter" class="quiz-counter">1 / 8</span>
       </header>
@@ -101,7 +187,7 @@
         <article id="question-card" class="question-card">
           <div class="card-media">
             <img id="card-img" src="./assets/coins.jpg" alt="" />
-            <div class="card-media-scrim"></div>
+            <div class="media-scrim"></div>
             <span id="card-topic-pill" class="topic-pill">Wahrscheinlichkeit</span>
           </div>
 
@@ -115,6 +201,7 @@
             <div id="feedback-box" class="feedback-box hidden" aria-live="polite">
               <p id="feedback-headline" class="feedback-headline"></p>
               <p id="feedback-text" class="feedback-text"></p>
+              <button id="btn-feedback-video" class="feedback-video-link hidden" type="button">Passendes 45-Sek.-Video ansehen →</button>
             </div>
           </div>
         </article>
@@ -130,10 +217,10 @@
       <div class="summary-card">
         <div class="summary-media">
           <img id="summary-img" src="./assets/cafe.jpg" alt="" />
-          <div class="card-media-scrim"></div>
+          <div class="media-scrim"></div>
         </div>
         <div class="summary-body">
-          <span class="brand-kicker">Runde abgeschlossen</span>
+          <span class="kicker">Runde abgeschlossen</span>
           <h2 id="summary-title" class="summary-title">Richtig stark!</h2>
           <p id="summary-score-line" class="summary-score-line">7 von 8 Fragen richtig beantwortet</p>
           <p id="summary-note" class="summary-note"></p>
@@ -145,6 +232,32 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== BOTTOM TAB BAR ==================== -->
+    <nav id="tab-bar" class="tab-bar" aria-label="Hauptnavigation">
+      <button class="tab-item active" data-tab="home" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+          <path d="M2 17l10 5 10-5"></path>
+          <path d="M2 12l10 5 10-5"></path>
+        </svg>
+        <span>Üben</span>
+      </button>
+      <button class="tab-item" data-tab="videos" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="10 8 16 12 10 16 10 8"></polygon>
+        </svg>
+        <span>Videos</span>
+      </button>
+      <button class="tab-item" data-tab="topics" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Themen</span>
+      </button>
+    </nav>
 
     <!-- ==================== INFO / SETTINGS SHEET ==================== -->
     <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -167,7 +280,7 @@
             <li>Tippe unten auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
             <li>Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>Hinzufügen</strong>.</li>
           </ol>
-          <p class="modal-hint">Dein Lernstand wird lokal im Browser (und als Cookie-Backup) gespeichert – jede neue Runde mischt offene und unsichere Karten frisch durch.</p>
+          <p class="modal-hint">Dein Fortschritt und gesehene Videos werden lokal im Browser (plus Cookie-Backup) gespeichert.</p>
         </div>
 
         <div class="modal-section modal-stats">
@@ -176,8 +289,8 @@
             <span class="stat-lbl">Sicher gelöst</span>
           </div>
           <div class="stat-item">
-            <span class="stat-num" id="stat-seen">0</span>
-            <span class="stat-lbl">Gesehen</span>
+            <span class="stat-num" id="stat-videos">0</span>
+            <span class="stat-lbl">Videos gesehen</span>
           </div>
           <div class="stat-item">
             <span class="stat-num" id="stat-streak">0</span>

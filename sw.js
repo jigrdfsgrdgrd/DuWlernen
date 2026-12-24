@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duw-lernen-v1';
+const CACHE_NAME = 'duw-lernen-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Let video range requests go directly to network so iOS Safari scrubbing works cleanly
+  if (event.request.url.endsWith('.mp4') || event.request.headers.has('range')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)
