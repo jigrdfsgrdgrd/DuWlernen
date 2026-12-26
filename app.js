@@ -1,7 +1,8 @@
 /* ==========================================================================
-   DuW Lernen — App Engine (v2)
-   Tabs (Üben · Videos · Themen), 84 randomized cards, explainer video player,
-   daily goal ring, localStorage + cookie persistence
+   DuW Lernen — App Engine (v3)
+   4 Tabs (Üben · Videos · Themen · Spicker), 4 Interactive Question Formats
+   (MC, Matrix-Tap, Code-Fill, Blitz-Swipe), Probeklausur, Warm-Sepia Night
+   Mode, Acoustic Web-Audio Micro-Sounds, localStorage + Cookie Persistence
    ========================================================================== */
 
 (function () {
@@ -9,23 +10,114 @@
 
   const STORAGE_KEY = 'duw_lernen_progress_v1';
   const COOKIE_KEY = 'duw_prog_v1';
+  const THEME_KEY = 'duw_theme_v1';
+  const SOUND_KEY = 'duw_sound_v1';
   const ROUND_SIZE = 8;
+  const BLITZ_SIZE = 10;
+  const EXAM_SIZE = 15;
   const DAILY_GOAL = 8;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 26; // r = 26
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
 
   const TOPICS = window.DUW_TOPICS || [];
   const VIDEOS = window.DUW_VIDEOS || [];
+  const CHEATSHEET = window.DUW_CHEATSHEET || [];
   const QUESTIONS = window.DUW_QUESTIONS || [];
 
   const HERO_POOL = [
     { img: './assets/coins.jpg', caption: 'Drei Münzen, ein Gedanke — jede Runde frisch gemischt' },
-    { img: './assets/dice.jpg', caption: 'Kurze Runden für zwischendurch — entspannt zum Ziel' },
+    { img: './assets/marbles.jpg', caption: 'Mit und ohne Zurücklegen — anschaulich statt abstrakt' },
+    { img: './assets/rain-window.jpg', caption: 'Entspannte 3-Minuten-Runden für die Feiertage' },
+    { img: './assets/study-books.jpg', caption: 'Verstehen, anwenden und sicher in die Prüfung gehen' },
     { img: './assets/cafe.jpg', caption: 'Alltagsbeispiele statt trockener Theorie' },
-    { img: './assets/atlas-globe.jpg', caption: 'Statistik & Daten Schritt für Schritt verstehen' },
-    { img: './assets/handwriting.jpg', caption: 'Bedingte Wahrscheinlichkeit klar im Blick' }
+    { img: './assets/atlas-globe.jpg', caption: 'Statistik & Daten Schritt für Schritt begreifen' }
   ];
 
-  // -------------------- Persistence --------------------
+  // -------------------- Gentle Acoustic Web Audio (No External Files) --------------------
+
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  try {
+    const savedSound = localStorage.getItem(SOUND_KEY);
+    if (savedSound === '0') soundEnabled = false;
+  } catch (_) {}
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type, delay) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+
+  const sfx = {
+    tap() { playTone(520, 0.055, 0.035, 'triangle', 0); },
+    correct() {
+      playTone(523.25, 0.14, 0.055, 'sine', 0);       // C5
+      playTone(659.25, 0.22, 0.055, 'sine', 0.075);   // E5
+    },
+    wrong() {
+      playTone(230, 0.16, 0.045, 'triangle', 0);
+      playTone(196, 0.18, 0.035, 'triangle', 0.07);
+    },
+    finish() {
+      playTone(523.25, 0.18, 0.045, 'sine', 0);
+      playTone(659.25, 0.18, 0.045, 'sine', 0.09);
+      playTone(783.99, 0.32, 0.05, 'sine', 0.18);
+    }
+  };
+
+  // -------------------- Theme (Light Paper / Warm-Sepia Night) --------------------
+
+  function isDarkTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+
+  function applyTheme(dark) {
+    if (dark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    const meta = document.getElementById('meta-theme-color');
+    if (meta) meta.setAttribute('content', dark ? '#181613' : '#F6F1E9');
+    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (_) {}
+    if (el.iconMoon && el.iconSun) {
+      el.iconMoon.classList.toggle('hidden', dark);
+      el.iconSun.classList.toggle('hidden', !dark);
+    }
+    if (el.chkDarkMode) el.chkDarkMode.checked = dark;
+  }
+
+  // -------------------- Persistence (localStorage + Cookie Backup) --------------------
 
   function defaultProgress() {
     return {
@@ -78,7 +170,17 @@
   function saveProgress(prog) {
     const json = JSON.stringify(prog);
     try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {}
-    try { writeCookie(COOKIE_KEY, json, 180); } catch (_) {}
+    try {
+      // Compact backup for cookie (<4KB)
+      const compact = JSON.stringify({
+        mastered: prog.mastered,
+        missed: prog.missed,
+        watchedVideos: prog.watchedVideos,
+        streak: prog.streak,
+        lastDate: prog.lastDate
+      });
+      if (compact.length < 3600) writeCookie(COOKIE_KEY, compact, 180);
+    } catch (_) {}
   }
 
   function todayIso() {
@@ -100,11 +202,7 @@
     prog.todayCount += 1;
 
     if (prog.lastDate !== today) {
-      if (prog.lastDate === yesterdayIso()) {
-        prog.streak = (prog.streak || 0) + 1;
-      } else {
-        prog.streak = 1;
-      }
+      prog.streak = (prog.lastDate === yesterdayIso()) ? (prog.streak || 0) + 1 : 1;
       prog.lastDate = today;
     }
   }
@@ -113,7 +211,21 @@
     return prog.todayDate === todayIso() ? (prog.todayCount || 0) : 0;
   }
 
-  // -------------------- Randomization & Deck Builder --------------------
+  function recordOutcome(q, isRight) {
+    if (!progress.seen.includes(q.id)) progress.seen.push(q.id);
+    progress.totalAnswered += 1;
+    bumpDailyActivity(progress);
+    if (isRight) {
+      if (!progress.mastered.includes(q.id)) progress.mastered.push(q.id);
+      progress.missed = progress.missed.filter((id) => id !== q.id);
+    } else {
+      if (!progress.missed.includes(q.id)) progress.missed.push(q.id);
+      progress.mastered = progress.mastered.filter((id) => id !== q.id);
+    }
+    saveProgress(progress);
+  }
+
+  // -------------------- Shuffle & Deck Builders --------------------
 
   function shuffle(list) {
     const arr = list.slice();
@@ -124,7 +236,49 @@
     return arr;
   }
 
+  function getFormat(q) {
+    return q.type || 'mc';
+  }
+
   function buildRound(mode, topicId) {
+    if (mode === 'blitz') {
+      const tfPool = shuffle(QUESTIONS.filter((q) => getFormat(q) === 'tf'));
+      const missedSet = new Set(progress.missed);
+      const prioritized = [
+        ...tfPool.filter((q) => missedSet.has(q.id)),
+        ...tfPool.filter((q) => !missedSet.has(q.id))
+      ];
+      return shuffle(prioritized.slice(0, Math.min(BLITZ_SIZE, prioritized.length)));
+    }
+
+    if (mode === 'exam') {
+      // Balanced 15-question mock exam across all 6 topics (MC + Code-Fill + Matrix-Tap)
+      const nonTf = QUESTIONS.filter((q) => getFormat(q) !== 'tf');
+      const picked = [];
+      const used = new Set();
+      // 2-3 questions per topic
+      const topicOrder = shuffle(TOPICS.map((t) => t.id));
+      topicOrder.forEach((tid, idx) => {
+        const quota = idx < 3 ? 3 : 2; // 3+3+3+2+2+2 = 15
+        const tPool = shuffle(nonTf.filter((q) => q.topic === tid));
+        for (const q of tPool.slice(0, quota)) {
+          picked.push(q);
+          used.add(q.id);
+        }
+      });
+      if (picked.length < EXAM_SIZE) {
+        for (const q of shuffle(nonTf)) {
+          if (picked.length >= EXAM_SIZE) break;
+          if (!used.has(q.id)) {
+            picked.push(q);
+            used.add(q.id);
+          }
+        }
+      }
+      return shuffle(picked);
+    }
+
+    // Standard mix / topic / review
     let pool = QUESTIONS.slice();
     if (mode === 'topic' && topicId) {
       pool = pool.filter((q) => q.topic === topicId);
@@ -163,6 +317,11 @@
       takeFrom(unseenPool, target);
       takeFrom(masteredPool, target);
     } else {
+      // Ensure lively variety: pull up to 2 interactive special cards (matrix/code_fill/tf) into mixed rounds
+      if (mode === 'mix') {
+        const specials = shuffle(unseenPool.filter((q) => getFormat(q) !== 'mc'));
+        takeFrom(specials, 2);
+      }
       takeFrom(missedPool, Math.min(3, Math.ceil(target / 3)));
       takeFrom(unseenPool, target);
       takeFrom(missedPool, target);
@@ -181,16 +340,22 @@
 
   let progress = loadProgress();
   let activeTab = 'home';
+  let spickerMode = 'focus'; // 'focus' | 'order'
   let activeVideo = null;
   let playerReturnTab = 'videos';
+  let examTimerHandle = null;
+  let matrixSelected = new Set();
+
   let session = {
     mode: 'mix',
     topicId: null,
     deck: [],
-    results: [], // null | 'right' | 'wrong'
+    results: [],
+    examLog: [],
     index: 0,
     correctCount: 0,
-    answeredCurrent: false
+    answeredCurrent: false,
+    startedAt: 0
   };
 
   // -------------------- DOM --------------------
@@ -199,11 +364,16 @@
     viewHome: document.getElementById('view-home'),
     viewVideos: document.getElementById('view-videos'),
     viewTopics: document.getElementById('view-topics'),
+    viewSpicker: document.getElementById('view-spicker'),
     viewPlayer: document.getElementById('view-player'),
     viewQuiz: document.getElementById('view-quiz'),
     viewSummary: document.getElementById('view-summary'),
     tabBar: document.getElementById('tab-bar'),
     tabItems: document.querySelectorAll('.tab-item'),
+
+    btnToggleTheme: document.getElementById('btn-toggle-theme'),
+    iconMoon: document.getElementById('icon-moon'),
+    iconSun: document.getElementById('icon-sun'),
 
     heroImg: document.getElementById('hero-img'),
     heroCaption: document.getElementById('hero-caption'),
@@ -213,6 +383,8 @@
     homeProgressText: document.getElementById('home-progress-text'),
     homeDailyText: document.getElementById('home-daily-text'),
     btnStartMix: document.getElementById('btn-start-mix'),
+    btnStartBlitz: document.getElementById('btn-start-blitz'),
+    btnStartExam: document.getElementById('btn-start-exam'),
     btnStartReview: document.getElementById('btn-start-review'),
     reviewBtnLabel: document.getElementById('review-btn-label'),
 
@@ -231,6 +403,12 @@
     topicsTotalBadge: document.getElementById('topics-total-badge'),
     topicsCatalog: document.getElementById('topics-catalog'),
 
+    spickerFocusBadge: document.getElementById('spicker-focus-badge'),
+    segSpickerFocus: document.getElementById('seg-spicker-focus'),
+    segSpickerOrder: document.getElementById('seg-spicker-order'),
+    spickerIntro: document.getElementById('spicker-intro'),
+    spickerList: document.getElementById('spicker-list'),
+
     btnPlayerBack: document.getElementById('btn-player-back'),
     playerTopicLabel: document.getElementById('player-topic-label'),
     playerDuration: document.getElementById('player-duration'),
@@ -243,13 +421,19 @@
     btnQuizBack: document.getElementById('btn-quiz-back'),
     quizDots: document.getElementById('quiz-dots'),
     quizCounter: document.getElementById('quiz-counter'),
+    examBanner: document.getElementById('exam-banner'),
+    examTimer: document.getElementById('exam-timer'),
     questionCard: document.getElementById('question-card'),
+    swipeStampYes: document.getElementById('swipe-stamp-yes'),
+    swipeStampNo: document.getElementById('swipe-stamp-no'),
     cardImg: document.getElementById('card-img'),
     cardTopicPill: document.getElementById('card-topic-pill'),
+    cardFormatPill: document.getElementById('card-format-pill'),
     cardScenario: document.getElementById('card-scenario'),
     cardQuestion: document.getElementById('card-question'),
     cardVisual: document.getElementById('card-visual'),
     optionsContainer: document.getElementById('options-container'),
+    btnCheckMatrix: document.getElementById('btn-check-matrix'),
     feedbackBox: document.getElementById('feedback-box'),
     feedbackHeadline: document.getElementById('feedback-headline'),
     feedbackText: document.getElementById('feedback-text'),
@@ -257,15 +441,21 @@
     btnNext: document.getElementById('btn-next'),
 
     summaryImg: document.getElementById('summary-img'),
+    summaryKicker: document.getElementById('summary-kicker'),
     summaryTitle: document.getElementById('summary-title'),
     summaryScoreLine: document.getElementById('summary-score-line'),
     summaryNote: document.getElementById('summary-note'),
+    examBreakdown: document.getElementById('exam-breakdown'),
+    examMistakes: document.getElementById('exam-mistakes'),
     btnAnotherRound: document.getElementById('btn-another-round'),
+    btnSummarySpicker: document.getElementById('btn-summary-spicker'),
     btnSummaryHome: document.getElementById('btn-summary-home'),
 
     btnOpenInfo: document.getElementById('btn-open-info'),
     btnCloseInfo: document.getElementById('btn-close-info'),
     modalInfo: document.getElementById('modal-info'),
+    chkDarkMode: document.getElementById('chk-dark-mode'),
+    chkSound: document.getElementById('chk-sound'),
     statMastered: document.getElementById('stat-mastered'),
     statVideos: document.getElementById('stat-videos'),
     statStreak: document.getElementById('stat-streak'),
@@ -275,14 +465,20 @@
   // -------------------- Navigation --------------------
 
   function stopVideoPlayback() {
-    try {
-      el.videoEl.pause();
-    } catch (_) {}
+    try { el.videoEl.pause(); } catch (_) {}
+  }
+
+  function stopExamTimer() {
+    if (examTimerHandle) {
+      clearInterval(examTimerHandle);
+      examTimerHandle = null;
+    }
   }
 
   function showView(viewEl, showTabs) {
     stopVideoPlayback();
-    [el.viewHome, el.viewVideos, el.viewTopics, el.viewPlayer, el.viewQuiz, el.viewSummary]
+    if (viewEl !== el.viewQuiz) stopExamTimer();
+    [el.viewHome, el.viewVideos, el.viewTopics, el.viewSpicker, el.viewPlayer, el.viewQuiz, el.viewSummary]
       .forEach((v) => v.classList.remove('view-active'));
     viewEl.classList.add('view-active');
     el.tabBar.classList.toggle('hidden', !showTabs);
@@ -303,6 +499,9 @@
     } else if (tabName === 'topics') {
       renderTopicsCatalog();
       showView(el.viewTopics, true);
+    } else if (tabName === 'spicker') {
+      renderSpicker();
+      showView(el.viewSpicker, true);
     }
   }
 
@@ -325,15 +524,12 @@
     el.homeRingFg.style.strokeDashoffset = String(offset);
 
     const todayDone = getTodayCount(progress);
-    if (todayDone >= DAILY_GOAL) {
-      el.homeDailyText.textContent = `Tagesziel erreicht (${todayDone} Karten heute)`;
-    } else {
-      el.homeDailyText.textContent = `Heute ${todayDone} von ${DAILY_GOAL} Karten · ca. 3 Minuten`;
-    }
+    el.homeDailyText.textContent = todayDone >= DAILY_GOAL
+      ? `Tagesziel erreicht (${todayDone} Karten heute)`
+      : `Heute ${todayDone} von ${DAILY_GOAL} Karten · ca. 3 Minuten`;
 
     if (progress.streak > 0) {
-      const tag = progress.streak === 1 ? 'Tag' : 'Tage';
-      el.heroStreakPill.textContent = `${progress.streak} ${tag} am Stück`;
+      el.heroStreakPill.textContent = `${progress.streak} ${progress.streak === 1 ? 'Tag' : 'Tage'} am Stück`;
     } else {
       el.heroStreakPill.textContent = 'Jede Runde frisch gemischt';
     }
@@ -345,7 +541,6 @@
       el.btnStartReview.classList.add('hidden');
     }
 
-    // Featured video: pick first unwatched video, else random
     const watchedSet = new Set(progress.watchedVideos);
     const nextVideo = VIDEOS.find((v) => !watchedSet.has(v.id)) || VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
     if (nextVideo) {
@@ -358,7 +553,6 @@
       el.homeVideoSpotlight.onclick = () => openVideoPlayer(nextVideo, 'home');
     }
 
-    // 4 quick-pick topic cards on Home
     const masteredSet = new Set(progress.mastered);
     el.homeTopicsPreview.innerHTML = '';
     TOPICS.slice(0, 4).forEach((topic) => {
@@ -370,18 +564,11 @@
       btn.className = 'topic-card';
       btn.type = 'button';
       btn.innerHTML = `
-        <div class="topic-thumb">
-          <img src="${topic.image}" alt="" loading="lazy" />
-        </div>
+        <div class="topic-thumb"><img src="${topic.image}" alt="" loading="lazy" /></div>
         <div class="topic-info">
           <span class="topic-name">${topic.title}</span>
-          <div class="topic-meta-row">
-            <span>${done} / ${qs.length} sicher</span>
-            <span>${ratio}%</span>
-          </div>
-          <div class="topic-mini-bar">
-            <div class="topic-mini-fill" style="width: ${ratio}%; background: ${topic.accent || '#27533E'}"></div>
-          </div>
+          <div class="topic-meta-row"><span>${done} / ${qs.length}</span><span>${ratio}%</span></div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:${ratio}%;background:${topic.accent || '#27533E'}"></div></div>
         </div>
       `;
       btn.addEventListener('click', () => startSession('topic', topic.id));
@@ -439,26 +626,17 @@
     showView(el.viewPlayer, false);
   }
 
-  el.videoEl.addEventListener('ended', () => {
-    if (activeVideo && !progress.watchedVideos.includes(activeVideo.id)) {
-      progress.watchedVideos.push(activeVideo.id);
+  function markVideoWatched(vid) {
+    if (vid && !progress.watchedVideos.includes(vid.id)) {
+      progress.watchedVideos.push(vid.id);
       saveProgress(progress);
     }
-  });
+  }
 
-  el.videoEl.addEventListener('play', () => {
-    // Also mark watched once user plays > half or finishes (helpful on iOS)
-    if (activeVideo && !progress.watchedVideos.includes(activeVideo.id)) {
-      const checkHalf = () => {
-        if (el.videoEl.duration > 0 && el.videoEl.currentTime / el.videoEl.duration >= 0.45) {
-          if (!progress.watchedVideos.includes(activeVideo.id)) {
-            progress.watchedVideos.push(activeVideo.id);
-            saveProgress(progress);
-          }
-          el.videoEl.removeEventListener('timeupdate', checkHalf);
-        }
-      };
-      el.videoEl.addEventListener('timeupdate', checkHalf);
+  el.videoEl.addEventListener('ended', () => markVideoWatched(activeVideo));
+  el.videoEl.addEventListener('timeupdate', () => {
+    if (activeVideo && el.videoEl.duration > 0 && el.videoEl.currentTime / el.videoEl.duration >= 0.45) {
+      markVideoWatched(activeVideo);
     }
   });
 
@@ -478,19 +656,12 @@
       btn.type = 'button';
       btn.className = 'catalog-card';
       btn.innerHTML = `
-        <div class="catalog-thumb">
-          <img src="${topic.image}" alt="" loading="lazy" />
-        </div>
+        <div class="catalog-thumb"><img src="${topic.image}" alt="" loading="lazy" /></div>
         <div class="catalog-body">
           <h2 class="catalog-title">${topic.title}</h2>
           <p class="catalog-caption">${topic.caption}</p>
-          <div class="topic-meta-row" style="margin-bottom: 5px;">
-            <span>${done} von ${qs.length} sicher</span>
-            <span>${ratio}%</span>
-          </div>
-          <div class="topic-mini-bar">
-            <div class="topic-mini-fill" style="width: ${ratio}%; background: ${topic.accent || '#27533E'}"></div>
-          </div>
+          <div class="topic-meta-row" style="margin-bottom:5px;"><span>${done} von ${qs.length} sicher</span><span>${ratio}%</span></div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:${ratio}%;background:${topic.accent || '#27533E'}"></div></div>
         </div>
       `;
       btn.addEventListener('click', () => startSession('topic', topic.id));
@@ -498,7 +669,71 @@
     });
   }
 
-  // -------------------- Quiz Flow --------------------
+  // -------------------- Render: Personal Spickzettel --------------------
+
+  function topicWeaknessScore(topicId) {
+    const qs = QUESTIONS.filter((q) => q.topic === topicId);
+    const missedSet = new Set(progress.missed);
+    const masteredSet = new Set(progress.mastered);
+    const missedCnt = qs.filter((q) => missedSet.has(q.id)).length;
+    const masteredRatio = qs.length > 0 ? qs.filter((q) => masteredSet.has(q.id)).length / qs.length : 0;
+    return missedCnt * 3 + (1 - masteredRatio);
+  }
+
+  function renderSpicker() {
+    el.segSpickerFocus.classList.toggle('active', spickerMode === 'focus');
+    el.segSpickerOrder.classList.toggle('active', spickerMode === 'order');
+    el.segSpickerFocus.setAttribute('aria-selected', spickerMode === 'focus' ? 'true' : 'false');
+    el.segSpickerOrder.setAttribute('aria-selected', spickerMode === 'order' ? 'true' : 'false');
+
+    const missedTopics = new Set(
+      QUESTIONS.filter((q) => progress.missed.includes(q.id)).map((q) => q.topic)
+    );
+
+    const cards = CHEATSHEET.slice();
+    if (spickerMode === 'focus') {
+      cards.sort((a, b) => topicWeaknessScore(b.topic) - topicWeaknessScore(a.topic));
+      el.spickerIntro.textContent = missedTopics.size > 0
+        ? 'Themen, bei denen du zuletzt unsicher warst, stehen automatisch ganz oben.'
+        : 'Alle Kernformeln & Syntax-Regeln – sobald du Fragen übst, sortieren sich deine Schwächen nach oben.';
+    } else {
+      el.spickerIntro.textContent = 'Alle 18 wichtigsten Regeln geordnet nach den 6 Vorlesungs-Kapiteln.';
+    }
+
+    el.spickerFocusBadge.textContent = missedTopics.size > 0
+      ? `${missedTopics.size} Fokus-${missedTopics.size === 1 ? 'Thema' : 'Themen'}`
+      : `${CHEATSHEET.length} Regeln`;
+
+    el.spickerList.innerHTML = '';
+    cards.forEach((item) => {
+      const isFocus = missedTopics.has(item.topic);
+      const vid = VIDEOS.find((v) => v.id === item.videoId);
+      const card = document.createElement('article');
+      card.className = `spicker-card${isFocus ? ' is-focus' : ''}`;
+      card.innerHTML = `
+        <div class="spicker-top">
+          <span class="spicker-topic">${topicLabel(item.topic)}</span>
+          ${isFocus ? '<span class="focus-pill">Fokus für dich</span>' : ''}
+        </div>
+        <h2 class="spicker-title">${item.title}</h2>
+        <div class="spicker-formula"></div>
+        <p class="spicker-note">${item.note}</p>
+        <div class="spicker-footer">
+          <button class="spicker-link js-practice" type="button">Thema üben →</button>
+          ${vid ? '<button class="spicker-link js-video" type="button">Kurzvideo ansehen</button>' : ''}
+        </div>
+      `;
+      card.querySelector('.spicker-formula').textContent = item.formula;
+      card.querySelector('.js-practice').addEventListener('click', () => startSession('topic', item.topic));
+      const vBtn = card.querySelector('.js-video');
+      if (vBtn && vid) {
+        vBtn.addEventListener('click', () => openVideoPlayer(vid, 'spicker'));
+      }
+      el.spickerList.appendChild(card);
+    });
+  }
+
+  // -------------------- Quiz / Blitz / Probeklausur Flow --------------------
 
   function topicLabel(topicId) {
     const found = TOPICS.find((t) => t.id === topicId);
@@ -506,8 +741,15 @@
   }
 
   function findVideoForTopic(topicId) {
-    if (topicId === 'pandas') return VIDEOS.find((v) => v.id === 'vid-slicing') || null;
+    if (topicId === 'pandas') return VIDEOS.find((v) => v.id === 'vid-plots') || VIDEOS.find((v) => v.id === 'vid-slicing') || null;
     return VIDEOS.find((v) => v.topic === topicId) || null;
+  }
+
+  function formatElapsed(ms) {
+    const secs = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
   function startSession(mode, topicId) {
@@ -517,11 +759,27 @@
       topicId: topicId || null,
       deck,
       results: new Array(deck.length).fill(null),
+      examLog: [],
       index: 0,
       correctCount: 0,
-      answeredCurrent: false
+      answeredCurrent: false,
+      startedAt: Date.now()
     };
+
     showView(el.viewQuiz, false);
+
+    if (mode === 'exam') {
+      el.examBanner.classList.remove('hidden');
+      el.examTimer.textContent = '00:00';
+      stopExamTimer();
+      examTimerHandle = setInterval(() => {
+        el.examTimer.textContent = formatElapsed(Date.now() - session.startedAt);
+      }, 1000);
+    } else {
+      el.examBanner.classList.add('hidden');
+      stopExamTimer();
+    }
+
     renderQuestion();
   }
 
@@ -530,14 +788,74 @@
     session.deck.forEach((_, idx) => {
       const dot = document.createElement('span');
       dot.className = 'quiz-dot';
-      if (session.results[idx] === 'right') dot.classList.add('is-right');
-      else if (session.results[idx] === 'wrong') dot.classList.add('is-wrong');
-      else if (idx === session.index) dot.classList.add('is-current');
+      if (session.mode === 'exam') {
+        if (session.results[idx] !== null) dot.classList.add('is-answered');
+        else if (idx === session.index) dot.classList.add('is-current');
+      } else {
+        if (session.results[idx] === 'right') dot.classList.add('is-right');
+        else if (session.results[idx] === 'wrong') dot.classList.add('is-wrong');
+        else if (idx === session.index) dot.classList.add('is-current');
+      }
       el.quizDots.appendChild(dot);
     });
   }
 
-  function renderVisual(visual) {
+  function renderVisual(q) {
+    const fmt = getFormat(q);
+
+    if (fmt === 'code_fill') {
+      el.cardVisual.classList.remove('hidden');
+      const pre = document.createElement('pre');
+      pre.className = 'visual-code';
+      pre.appendChild(document.createTextNode(q.codeBefore));
+      const blank = document.createElement('span');
+      blank.id = 'active-code-blank';
+      blank.className = 'code-blank';
+      blank.textContent = '___';
+      pre.appendChild(blank);
+      pre.appendChild(document.createTextNode(q.codeAfter));
+      el.cardVisual.innerHTML = '';
+      el.cardVisual.appendChild(pre);
+      return;
+    }
+
+    if (fmt === 'matrix_tap') {
+      el.cardVisual.classList.remove('hidden');
+      matrixSelected = new Set();
+      let html = `
+        <div class="matrix-wrap">
+          <div class="matrix-col-hdrs"><span></span><span>Sp. 0</span><span>Sp. 1</span><span>Sp. 2</span></div>
+          <div class="matrix-tap-grid">
+      `;
+      for (let r = 0; r < 3; r++) {
+        html += `<span class="matrix-row-lbl">Z.${r}</span>`;
+        for (let c = 0; c < 3; c++) {
+          const idx = r * 3 + c;
+          html += `<button type="button" class="matrix-cell is-tappable" data-idx="${idx}">${q.values[idx]}</button>`;
+        }
+      }
+      html += '</div></div>';
+      el.cardVisual.innerHTML = html;
+
+      el.cardVisual.querySelectorAll('.matrix-cell.is-tappable').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          if (session.answeredCurrent) return;
+          sfx.tap();
+          const idx = Number(cell.dataset.idx);
+          if (matrixSelected.has(idx)) {
+            matrixSelected.delete(idx);
+            cell.classList.remove('is-selected');
+          } else {
+            matrixSelected.add(idx);
+            cell.classList.add('is-selected');
+          }
+          el.btnCheckMatrix.disabled = matrixSelected.size === 0;
+        });
+      });
+      return;
+    }
+
+    const visual = q.visual;
     if (!visual) {
       el.cardVisual.classList.add('hidden');
       el.cardVisual.innerHTML = '';
@@ -545,7 +863,6 @@
     }
 
     el.cardVisual.classList.remove('hidden');
-
     if (visual.type === 'code') {
       const pre = document.createElement('pre');
       pre.className = 'visual-code';
@@ -554,20 +871,11 @@
       el.cardVisual.appendChild(pre);
     } else if (visual.type === 'table') {
       const headers = visual.headers.map((h) => `<th>${h}</th>`).join('');
-      const rows = visual.rows
-        .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`)
-        .join('');
-      el.cardVisual.innerHTML = `
-        <table class="mini-table">
-          <thead><tr>${headers}</tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
+      const rows = visual.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+      el.cardVisual.innerHTML = `<table class="mini-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
     } else if (visual.type === 'matrix') {
       const hiSet = new Set(visual.highlight || []);
-      const cells = visual.values
-        .map((v, i) => `<div class="matrix-cell${hiSet.has(i) ? ' hi' : ''}">${v}</div>`)
-        .join('');
+      const cells = visual.values.map((v, i) => `<div class="matrix-cell${hiSet.has(i) ? ' hi' : ''}">${v}</div>`).join('');
       el.cardVisual.innerHTML = `<div class="matrix-grid">${cells}</div>`;
     } else if (visual.type === 'boxplot') {
       el.cardVisual.innerHTML = `
@@ -577,11 +885,7 @@
             <div class="mini-bp-box"></div>
             <div class="mini-bp-whisker right"></div>
           </div>
-          <div class="mini-bp-labels">
-            <span>${visual.q1}</span>
-            <span>${visual.med}</span>
-            <span>${visual.q3}</span>
-          </div>
+          <div class="mini-bp-labels"><span>${visual.q1}</span><span>${visual.med}</span><span>${visual.q3}</span></div>
         </div>
       `;
     }
@@ -598,28 +902,80 @@
     el.quizCounter.textContent = `${session.index + 1} / ${session.deck.length}`;
     renderDots();
 
+    // Reset any swipe transforms
+    el.questionCard.style.transform = '';
+    el.questionCard.style.transition = '';
+    el.swipeStampYes.style.opacity = '0';
+    el.swipeStampNo.style.opacity = '0';
+
     el.questionCard.style.animation = 'none';
     void el.questionCard.offsetWidth;
     el.questionCard.style.animation = '';
 
+    const fmt = getFormat(q);
     el.cardImg.src = q.image;
     el.cardTopicPill.textContent = topicLabel(q.topic);
+
+    const fmtLabels = { matrix_tap: 'Antippen', code_fill: 'Code-Lücke', tf: 'Blitz-Swipe' };
+    if (fmtLabels[fmt]) {
+      el.cardFormatPill.textContent = fmtLabels[fmt];
+      el.cardFormatPill.classList.remove('hidden');
+    } else {
+      el.cardFormatPill.classList.add('hidden');
+    }
+
     el.cardScenario.textContent = q.scenario;
     el.cardQuestion.textContent = q.question;
 
-    renderVisual(q.visual);
-
-    const indexedOptions = q.options.map((text, idx) => ({
-      text,
-      isCorrect: idx === q.correct
-    }));
-    const shuffledOptions = shuffle(indexedOptions);
+    renderVisual(q);
 
     el.optionsContainer.innerHTML = '';
-    shuffledOptions.forEach((opt) => {
+    el.optionsContainer.className = 'options-list';
+    el.btnCheckMatrix.classList.add('hidden');
+    el.feedbackBox.classList.add('hidden');
+    el.feedbackBox.classList.remove('is-wrong');
+    el.btnFeedbackVideo.classList.add('hidden');
+    el.btnNext.classList.add('hidden');
+
+    if (fmt === 'matrix_tap') {
+      el.btnCheckMatrix.classList.remove('hidden');
+      el.btnCheckMatrix.disabled = true;
+      el.btnCheckMatrix.textContent = session.mode === 'exam' ? 'Auswahl bestätigen' : 'Auswahl prüfen';
+      el.btnCheckMatrix.onclick = () => handleMatrixSubmit(q);
+      return;
+    }
+
+    if (fmt === 'tf') {
+      el.optionsContainer.classList.add('tf-grid');
+      [
+        { label: 'Falsch', val: false },
+        { label: 'Richtig', val: true }
+      ].forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn tf-btn';
+        btn.dataset.val = item.val ? '1' : '0';
+        btn.dataset.correct = (item.val === q.correctBool) ? '1' : '0';
+        btn.innerHTML = `<span>${item.label}</span><span class="option-mark" aria-hidden="true"></span>`;
+        btn.addEventListener('click', () => handleChoiceAnswer(btn, q));
+        el.optionsContainer.appendChild(btn);
+      });
+      const hint = document.createElement('p');
+      hint.className = 'swipe-hint';
+      hint.textContent = 'Tippen oder Karte wischen (links = Falsch · rechts = Richtig)';
+      el.optionsContainer.appendChild(hint);
+      return;
+    }
+
+    if (fmt === 'code_fill') {
+      el.optionsContainer.classList.add('chips-grid');
+    }
+
+    const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+    shuffle(indexed).forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'option-btn';
+      btn.className = fmt === 'code_fill' ? 'option-btn chip-btn' : 'option-btn';
       btn.dataset.correct = opt.isCorrect ? '1' : '0';
 
       const textSpan = document.createElement('span');
@@ -629,55 +985,27 @@
       markSpan.setAttribute('aria-hidden', 'true');
 
       btn.appendChild(textSpan);
-      btn.appendChild(markSpan);
-      btn.addEventListener('click', () => handleAnswer(btn, q));
+      if (fmt !== 'code_fill') btn.appendChild(markSpan);
+      btn.addEventListener('click', () => handleChoiceAnswer(btn, q));
       el.optionsContainer.appendChild(btn);
     });
-
-    el.feedbackBox.classList.add('hidden');
-    el.feedbackBox.classList.remove('is-wrong');
-    el.btnFeedbackVideo.classList.add('hidden');
-    el.btnNext.classList.add('hidden');
   }
 
-  function handleAnswer(selectedBtn, q) {
-    if (session.answeredCurrent) return;
-    session.answeredCurrent = true;
-
-    const isRight = selectedBtn.dataset.correct === '1';
+  function finishQuestionStep(q, isRight) {
     session.results[session.index] = isRight ? 'right' : 'wrong';
+    if (isRight) session.correctCount += 1;
+    recordOutcome(q, isRight);
     renderDots();
 
-    const buttons = el.optionsContainer.querySelectorAll('.option-btn');
-    buttons.forEach((btn) => {
-      btn.disabled = true;
-      const btnCorrect = btn.dataset.correct === '1';
-      const mark = btn.querySelector('.option-mark');
-
-      if (btnCorrect) {
-        btn.classList.add('is-correct');
-        mark.textContent = '✓';
-      } else if (btn === selectedBtn && !isRight) {
-        btn.classList.add('is-wrong');
-        mark.textContent = '×';
-      } else {
-        btn.classList.add('is-dimmed');
-      }
-    });
-
-    if (!progress.seen.includes(q.id)) progress.seen.push(q.id);
-    progress.totalAnswered += 1;
-    bumpDailyActivity(progress);
-
-    if (isRight) {
-      session.correctCount += 1;
-      if (!progress.mastered.includes(q.id)) progress.mastered.push(q.id);
-      progress.missed = progress.missed.filter((id) => id !== q.id);
-    } else {
-      if (!progress.missed.includes(q.id)) progress.missed.push(q.id);
-      progress.mastered = progress.mastered.filter((id) => id !== q.id);
+    if (session.mode === 'exam') {
+      sfx.tap();
+      session.examLog.push({ q, isRight });
+      setTimeout(() => advanceQuestion(), 220);
+      return;
     }
-    saveProgress(progress);
+
+    if (isRight) sfx.correct();
+    else sfx.wrong();
 
     el.feedbackBox.classList.remove('hidden');
     if (isRight) {
@@ -702,6 +1030,74 @@
     el.btnNext.classList.remove('hidden');
   }
 
+  function handleChoiceAnswer(selectedBtn, q) {
+    if (session.answeredCurrent) return;
+    session.answeredCurrent = true;
+
+    const isRight = selectedBtn.dataset.correct === '1';
+    const fmt = getFormat(q);
+    const buttons = el.optionsContainer.querySelectorAll('.option-btn');
+
+    if (fmt === 'code_fill') {
+      const blank = document.getElementById('active-code-blank');
+      if (blank) {
+        blank.textContent = selectedBtn.textContent.trim();
+        if (session.mode !== 'exam') {
+          blank.classList.add(isRight ? 'is-correct' : 'is-wrong');
+        }
+      }
+    }
+
+    if (session.mode === 'exam') {
+      buttons.forEach((btn) => { btn.disabled = true; });
+      selectedBtn.classList.add('is-exam-picked');
+    } else {
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const btnCorrect = btn.dataset.correct === '1';
+        const mark = btn.querySelector('.option-mark');
+        if (btnCorrect) {
+          btn.classList.add('is-correct');
+          if (mark) mark.textContent = '✓';
+        } else if (btn === selectedBtn && !isRight) {
+          btn.classList.add('is-wrong');
+          if (mark) mark.textContent = '×';
+        } else {
+          btn.classList.add('is-dimmed');
+        }
+      });
+    }
+
+    finishQuestionStep(q, isRight);
+  }
+
+  function handleMatrixSubmit(q) {
+    if (session.answeredCurrent || matrixSelected.size === 0) return;
+    session.answeredCurrent = true;
+    el.btnCheckMatrix.classList.add('hidden');
+
+    const targetSet = new Set(q.targetIndices);
+    const isRight =
+      matrixSelected.size === targetSet.size &&
+      [...targetSet].every((i) => matrixSelected.has(i));
+
+    if (session.mode !== 'exam') {
+      el.cardVisual.querySelectorAll('.matrix-cell.is-tappable').forEach((cell) => {
+        const idx = Number(cell.dataset.idx);
+        cell.classList.remove('is-selected');
+        if (targetSet.has(idx) && matrixSelected.has(idx)) {
+          cell.classList.add('is-correct');
+        } else if (!targetSet.has(idx) && matrixSelected.has(idx)) {
+          cell.classList.add('is-wrong');
+        } else if (targetSet.has(idx) && !matrixSelected.has(idx)) {
+          cell.classList.add('is-missed');
+        }
+      });
+    }
+
+    finishQuestionStep(q, isRight);
+  }
+
   function advanceQuestion() {
     if (!session.answeredCurrent) return;
     session.index += 1;
@@ -713,34 +1109,139 @@
     }
   }
 
-  // -------------------- Summary --------------------
+  // -------------------- Summary & Exam Report --------------------
 
   function renderSummary() {
+    stopExamTimer();
+    sfx.finish();
+
     const total = session.deck.length;
     const right = session.correctCount;
     const ratio = total > 0 ? right / total : 0;
+    const pct = Math.round(ratio * 100);
 
-    const summaryPhotos = ['./assets/cafe.jpg', './assets/coins.jpg', './assets/atlas-globe.jpg'];
-    el.summaryImg.src = summaryPhotos[Math.floor(Math.random() * summaryPhotos.length)];
+    const isExam = session.mode === 'exam';
+    el.summaryImg.src = isExam ? './assets/study-books.jpg' : './assets/cafe.jpg';
+    el.summaryKicker.textContent = isExam
+      ? `Probeklausur · ${formatElapsed(Date.now() - session.startedAt)}`
+      : (session.mode === 'blitz' ? 'Blitz-Swipe beendet' : 'Runde abgeschlossen');
 
-    if (ratio === 1) {
-      el.summaryTitle.textContent = 'Perfekte Runde';
-      el.summaryNote.textContent = 'Alles sitzt – du kannst entspannt noch eine Runde starten oder ein Kurzvideo ansehen.';
+    if (ratio >= 0.9) {
+      el.summaryTitle.textContent = isExam ? 'Prüfungsreif!' : 'Perfekte Runde';
+      el.summaryNote.textContent = 'Starkes Ergebnis – du beherrschst den Stoff richtig souverän.';
     } else if (ratio >= 0.7) {
       el.summaryTitle.textContent = 'Richtig gut gemacht';
-      el.summaryNote.textContent = 'Die meisten Fragen liefen schon wie von selbst. Offene Karten mischen wir beim nächsten Mal automatisch wieder unter.';
+      el.summaryNote.textContent = 'Die meisten Konzepte sitzen schon fest. Die offenen Punkte wandern automatisch nach oben in deinen Spickzettel.';
     } else {
-      el.summaryTitle.textContent = 'Starker Einstieg';
-      el.summaryNote.textContent = 'Jede unsichere Karte ist jetzt gemerkt – schau gern kurz im Video-Tab vorbei, danach fallen sie ganz leicht.';
+      el.summaryTitle.textContent = 'Guter Überblick';
+      el.summaryNote.textContent = 'Genau dafür ist die Übung da: Deine unsicheren Themen sind jetzt im Spickzettel hervorgehoben.';
     }
 
-    el.summaryScoreLine.textContent = `${right} von ${total} Fragen richtig beantwortet`;
+    el.summaryScoreLine.textContent = `${right} von ${total} richtig (${pct} %)`;
+
+    if (isExam) {
+      // Render per-topic breakdown bars
+      el.examBreakdown.classList.remove('hidden');
+      el.examBreakdown.innerHTML = '';
+      TOPICS.forEach((t) => {
+        const items = session.examLog.filter((x) => x.q.topic === t.id);
+        if (!items.length) return;
+        const ok = items.filter((x) => x.isRight).length;
+        const tPct = Math.round((ok / items.length) * 100);
+        const row = document.createElement('div');
+        row.className = 'exam-bd-row';
+        row.innerHTML = `
+          <div class="exam-bd-head"><span>${t.title}</span><span>${ok} / ${items.length}</span></div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:${tPct}%;background:${tPct >= 65 ? 'var(--forest)' : 'var(--terracotta)'}"></div></div>
+        `;
+        el.examBreakdown.appendChild(row);
+      });
+
+      // Render mistakes review
+      const wrongItems = session.examLog.filter((x) => !x.isRight);
+      if (wrongItems.length > 0) {
+        el.examMistakes.classList.remove('hidden');
+        el.examMistakes.innerHTML = '<h3 class="exam-mistakes-title">Kurz nachlesen</h3>';
+        wrongItems.forEach(({ q }) => {
+          const box = document.createElement('div');
+          box.className = 'mistake-item';
+          box.innerHTML = `<p class="mistake-q">${q.question}</p><p class="mistake-exp">${q.explanation}</p>`;
+          el.examMistakes.appendChild(box);
+        });
+      } else {
+        el.examMistakes.classList.add('hidden');
+      }
+
+      el.btnSummarySpicker.classList.remove('hidden');
+      el.btnAnotherRound.textContent = 'Neue Probeklausur starten';
+    } else {
+      el.examBreakdown.classList.add('hidden');
+      el.examMistakes.classList.add('hidden');
+      el.btnSummarySpicker.classList.toggle('hidden', progress.missed.length === 0);
+      el.btnAnotherRound.textContent = 'Neue Runde starten';
+    }
+
     showView(el.viewSummary, false);
   }
 
-  // -------------------- Info / Settings Sheet --------------------
+  // -------------------- Touch Swipe Gestures (TF Drag + Next Card) --------------------
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let isDraggingTF = false;
+
+  el.questionCard.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    const q = session.deck[session.index];
+    isDraggingTF = Boolean(q && getFormat(q) === 'tf' && !session.answeredCurrent);
+    if (isDraggingTF) el.questionCard.style.transition = 'none';
+  }, { passive: true });
+
+  el.questionCard.addEventListener('touchmove', (e) => {
+    if (!isDraggingTF || !e.touches.length) return;
+    const dx = e.touches[0].clientX - touchStartX;
+    const dy = e.touches[0].clientY - touchStartY;
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 20) return;
+
+    const rot = Math.max(-10, Math.min(10, dx * 0.05));
+    el.questionCard.style.transform = `translateX(${dx * 0.72}px) rotate(${rot}deg)`;
+    const ratio = Math.min(1, Math.abs(dx) / 95);
+    el.swipeStampYes.style.opacity = dx > 16 ? String(ratio) : '0';
+    el.swipeStampNo.style.opacity = dx < -16 ? String(ratio) : '0';
+  }, { passive: true });
+
+  el.questionCard.addEventListener('touchend', (e) => {
+    if (!e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+
+    if (isDraggingTF) {
+      isDraggingTF = false;
+      el.questionCard.style.transition = 'transform 0.22s ease';
+      el.questionCard.style.transform = '';
+      el.swipeStampYes.style.opacity = '0';
+      el.swipeStampNo.style.opacity = '0';
+
+      if (Math.abs(dx) > 85 && Math.abs(dy) < 70) {
+        const wantTrue = dx > 0;
+        const targetBtn = el.optionsContainer.querySelector(`.tf-btn[data-val="${wantTrue ? '1' : '0'}"]`);
+        if (targetBtn) targetBtn.click();
+      }
+      return;
+    }
+
+    if (session.answeredCurrent && session.mode !== 'exam' && dx < -65 && Math.abs(dy) < 55) {
+      advanceQuestion();
+    }
+  }, { passive: true });
+
+  // -------------------- Settings Modal --------------------
 
   function openModal() {
+    el.chkDarkMode.checked = isDarkTheme();
+    el.chkSound.checked = soundEnabled;
     el.statMastered.textContent = String(progress.mastered.length);
     el.statVideos.textContent = `${progress.watchedVideos.length}/${VIDEOS.length}`;
     el.statStreak.textContent = String(progress.streak || 0);
@@ -751,34 +1252,40 @@
     el.modalInfo.classList.add('hidden');
   }
 
-  // -------------------- Swipe Left in Quiz --------------------
-
-  let touchStartX = 0;
-  let touchStartY = 0;
-
-  el.viewQuiz.addEventListener('touchstart', (e) => {
-    if (!e.touches.length) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-
-  el.viewQuiz.addEventListener('touchend', (e) => {
-    if (!session.answeredCurrent || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (dx < -65 && Math.abs(dy) < 55) advanceQuestion();
-  }, { passive: true });
-
-  // -------------------- Events --------------------
+  // -------------------- Event Bindings --------------------
 
   el.tabItems.forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      sfx.tap();
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  el.btnToggleTheme.addEventListener('click', () => {
+    sfx.tap();
+    applyTheme(!isDarkTheme());
+  });
+
+  el.chkDarkMode.addEventListener('change', () => {
+    sfx.tap();
+    applyTheme(el.chkDarkMode.checked);
+  });
+
+  el.chkSound.addEventListener('change', () => {
+    soundEnabled = el.chkSound.checked;
+    try { localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); } catch (_) {}
+    if (soundEnabled) sfx.tap();
   });
 
   el.btnSeeAllVideos.addEventListener('click', () => switchTab('videos'));
   el.btnSeeAllTopics.addEventListener('click', () => switchTab('topics'));
 
+  el.segSpickerFocus.addEventListener('click', () => { spickerMode = 'focus'; renderSpicker(); });
+  el.segSpickerOrder.addEventListener('click', () => { spickerMode = 'order'; renderSpicker(); });
+
   el.btnStartMix.addEventListener('click', () => startSession('mix', null));
+  el.btnStartBlitz.addEventListener('click', () => startSession('blitz', null));
+  el.btnStartExam.addEventListener('click', () => startSession('exam', null));
   el.btnStartReview.addEventListener('click', () => startSession('review', null));
 
   el.btnPlayerBack.addEventListener('click', () => switchTab(playerReturnTab));
@@ -790,6 +1297,7 @@
   el.btnNext.addEventListener('click', advanceQuestion);
 
   el.btnAnotherRound.addEventListener('click', () => startSession(session.mode, session.topicId));
+  el.btnSummarySpicker.addEventListener('click', () => switchTab('spicker'));
   el.btnSummaryHome.addEventListener('click', () => switchTab('home'));
 
   el.btnOpenInfo.addEventListener('click', openModal);
@@ -808,7 +1316,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && el.viewQuiz.classList.contains('view-active') && session.answeredCurrent) {
+    if (e.key === 'Enter' && el.viewQuiz.classList.contains('view-active') && session.answeredCurrent && session.mode !== 'exam') {
       advanceQuestion();
     }
   });
@@ -819,5 +1327,7 @@
     });
   }
 
+  // Sync theme icons on boot and open Home tab
+  applyTheme(isDarkTheme());
   switchTab('home');
 })();

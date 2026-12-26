@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duw-lernen-v2';
+const CACHE_NAME = 'duw-lernen-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,10 @@ const ASSETS = [
   './assets/cafe.jpg',
   './assets/grid-tiles.jpg',
   './assets/handwriting.jpg',
-  './assets/atlas-globe.jpg'
+  './assets/atlas-globe.jpg',
+  './assets/marbles.jpg',
+  './assets/rain-window.jpg',
+  './assets/study-books.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,7 +37,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Let video range requests go directly to network so iOS Safari scrubbing works cleanly
   if (event.request.url.endsWith('.mp4') || event.request.headers.has('range')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {

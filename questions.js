@@ -1,6 +1,6 @@
 /* ==========================================================================
-   DuW Lernen — 84 motivierende, alltagsnahe Fragen + Video-Metadaten
-   Abdeckung: alle 12 Notebooks + Lecture 07 PDF
+   DuW Lernen — 116 interaktive Fragen (MC, Matrix-Tap, Code-Lücke, Blitz-Swipe)
+   + 8 animierte Erklärvideos + 18 persönliche Spickzettel-Karten
    ========================================================================== */
 
 window.DUW_TOPICS = [
@@ -9,14 +9,14 @@ window.DUW_TOPICS = [
     title: 'Wahrscheinlichkeit',
     shortTitle: 'Wahrscheinlichkeit',
     image: './assets/coins.jpg',
-    caption: 'Münzen, Würfel & Grundregeln',
+    caption: 'Münzen, Würfel, Murmeln & Grundregeln',
     accent: '#27533E'
   },
   {
     id: 'cond',
     title: 'Bedingte Wahrsch.',
     shortTitle: 'Bedingt & Bayes',
-    image: './assets/handwriting.jpg',
+    image: './assets/rain-window.jpg',
     caption: 'Kontingenztabellen, Unabhängigkeit & Bayes',
     accent: '#35506B'
   },
@@ -25,7 +25,7 @@ window.DUW_TOPICS = [
     title: 'Statistik & Boxplots',
     shortTitle: 'Statistik',
     image: './assets/atlas-globe.jpg',
-    caption: 'Lagemaße, Streuung, Ausreißer & ECDF',
+    caption: 'Skalen, Lagemaße, Ausreißer & ECDF',
     accent: '#A97D36'
   },
   {
@@ -34,22 +34,22 @@ window.DUW_TOPICS = [
     shortTitle: 'Pandas & Plots',
     image: './assets/cafe.jpg',
     caption: 'DataFrames, loc/iloc, groupby & Diagramme',
-    accent: '#8E4B3A'
+    accent: '#9E4B37'
   },
   {
     id: 'numpy',
     title: 'NumPy & Slicing',
     shortTitle: 'NumPy',
     image: './assets/grid-tiles.jpg',
-    caption: 'Vektorisierung & 2D-Matrizen',
+    caption: 'Vektorisierung & 2D-Matrizen zum Antippen',
     accent: '#2F5D50'
   },
   {
     id: 'python',
     title: 'Python-Grundlagen',
     shortTitle: 'Python-Basics',
-    image: './assets/dice.jpg',
-    caption: 'Typen, Listen, Schleifen & Funktionen',
+    image: './assets/study-books.jpg',
+    caption: 'Typen, Listen, Schleifen & Klausurfallen',
     accent: '#5B4B6B'
   }
 ];
@@ -94,11 +94,198 @@ window.DUW_VIDEOS = [
     poster: './assets/grid-tiles.jpg',
     src: './assets/videos/04_numpy_pandas.mp4',
     takeaway: 'Immer erst Zeile, dann Spalte (arr[:, 1] = Spalte 1). Und in Pandas: iloc = Positionsnummer, loc = Label.'
+  },
+  {
+    id: 'vid-scales',
+    topic: 'stats',
+    title: 'Skalenniveaus & Stichproben-Fallen',
+    subtitle: 'Nominal bis Verhältnis leicht unterschieden – und warum selbst riesige Stichproben täuschen können.',
+    duration: '0:59',
+    poster: './assets/study-books.jpg',
+    src: './assets/videos/05_skalen_stichproben.mp4',
+    takeaway: 'Nominal (Modus) → Ordinal (Median) → Intervall (+/−, °C) → Verhältnis (×/÷, echter 0-Punkt). Fair wählen schlägt pure Größe!'
+  },
+  {
+    id: 'vid-ecdf',
+    topic: 'stats',
+    title: 'ECDF & Schiefe in 50 Sekunden',
+    subtitle: 'Woran du rechtsschiefe Daten sofort erkennst – und was die Treppenfunktion F(t) verrät.',
+    duration: '0:53',
+    poster: './assets/atlas-globe.jpg',
+    src: './assets/videos/06_ecdf_schiefe.mp4',
+    takeaway: 'Schiefe folgt immer dem langen Schwanz (rechtsschief: Mean > Median). Die ECDF F(t) fällt nie ab und zeigt den Anteil ≤ t.'
+  },
+  {
+    id: 'vid-plots',
+    topic: 'pandas',
+    title: 'Pandas groupby & welcher Plot wofür',
+    subtitle: 'Tabellen pro Kategorie zusammenfassen – und die 4 wichtigsten Diagramme sicher zuordnen.',
+    duration: '0:50',
+    poster: './assets/cafe.jpg',
+    src: './assets/videos/07_pandas_plots.mp4',
+    takeaway: "df.groupby('day')['total_bill'].agg(['count','mean']). Scatter (2 Zahlen), Hist (1 Zahl), Boxplot (Ausreißer), Countplot (Kategorien)."
+  },
+  {
+    id: 'vid-pytraps',
+    topic: 'python',
+    title: 'Die 5 fiesesten Python-Klausurfallen',
+    subtitle: 'int(9.9), Division als float, and vor or, fehlendes return und append vs. extend.',
+    duration: '0:52',
+    poster: './assets/dice.jpg',
+    src: './assets/videos/08_python_fallen.mp4',
+    takeaway: 'int() schneidet ab, „/“ liefert float, and bindet vor or, ohne return kommt None zurück, append (+1) vs. extend (einzeln).'
+  }
+];
+
+window.DUW_CHEATSHEET = [
+  {
+    id: 'cs-prob-1',
+    topic: 'prob',
+    videoId: 'vid-coins',
+    title: 'Unabhängige Ereignisse (3 Münzen)',
+    formula: 'P(A und B) = P(A) × P(B)\nBsp. 3× Kopf: ½ × ½ × ½ = ⅛ = 12,5 %',
+    note: 'Wenn das erste Ergebnis das zweite nicht beeinflusst (Münzen, Würfel, Ziehen mit Zurücklegen), darfst du einfach multiplizieren.'
+  },
+  {
+    id: 'cs-prob-2',
+    topic: 'prob',
+    videoId: 'vid-coins',
+    title: 'Gegenereignis-Trick („mindestens 1×“)',
+    formula: 'P(nicht A) = 1 − P(A)\nP(mind. 1× Kopf) = 1 − P(3× Zahl) = 1 − ⅛ = ⅞',
+    note: 'Sobald in einer Aufgabe „mindestens einmal“ steht, rechne fast immer über das Gegenteil „kein einziges Mal“.'
+  },
+  {
+    id: 'cs-prob-3',
+    topic: 'prob',
+    videoId: 'vid-coins',
+    title: 'Additionsregel (ODER ohne Doppelzählung)',
+    formula: 'P(A oder B) = P(A) + P(B) − P(A und B)',
+    note: 'Die Schnittmenge wird einmal abgezogen, damit gemeinsame Fälle nicht doppelt gezählt werden. Bei disjunkten Ereignissen ist P(A und B) = 0.'
+  },
+  {
+    id: 'cs-cond-1',
+    topic: 'cond',
+    videoId: 'vid-bayes',
+    title: 'Bedingte Wahrscheinlichkeit P(A | B)',
+    formula: 'P(A | B) = P(A und B) / P(B)',
+    note: 'Der Strich „| B“ verkleinert deine Bezugsgruppe auf B (steht im Nenner!). Wichtig: P(A | B) und P(B | A) sind meistens verschieden.'
+  },
+  {
+    id: 'cs-cond-2',
+    topic: 'cond',
+    videoId: 'vid-bayes',
+    title: 'Satz der totalen Wahrscheinlichkeit',
+    formula: 'P(B) = P(B | A)·P(A) + P(B | nicht A)·P(nicht A)',
+    note: 'Addiert alle getrennten Pfade (z. B. „Ziffer 8“ und „nicht 8“), die insgesamt zum Ereignis B führen.'
+  },
+  {
+    id: 'cs-cond-3',
+    topic: 'cond',
+    videoId: 'vid-bayes',
+    title: 'Satz von Bayes (Bedingung umdrehen)',
+    formula: 'P(A | B) = P(B | A) · P(A) / P(B)',
+    note: 'Dreht P(B | A) in P(A | B) um und berücksichtigt die Grundhäufigkeit P(A) – deshalb gibt es bei seltenen Krankheiten oft viele Fehlalarme.'
+  },
+  {
+    id: 'cs-stats-1',
+    topic: 'stats',
+    videoId: 'vid-boxplot',
+    title: 'Lagemaße: Mean vs. Median vs. Modus',
+    formula: 'Mean x̄ = (Σ xᵢ) / n  ·  Median = Mitte  ·  Modus = häufigster Wert',
+    note: 'Mean ist empfindlich gegen Ausreißer, Median bleibt robust. Der Modus funktioniert als einziger auch für Kategorien (z. B. Wochentag).'
+  },
+  {
+    id: 'cs-stats-2',
+    topic: 'stats',
+    videoId: 'vid-scales',
+    title: 'Die 4 Skalenniveaus',
+    formula: 'Nominal (=, Modus) → Ordinal (<, Median)\nIntervall (+/−, °C) → Ratio (×/÷, echter 0-Punkt)',
+    note: 'Abstände (+/−) gehen erst ab Intervall, Verhältnisse („doppelt so lang“) erst ab Ratio (z. B. Antwortzeit in Minuten).'
+  },
+  {
+    id: 'cs-stats-3',
+    topic: 'stats',
+    videoId: 'vid-boxplot',
+    title: 'Quartile, IQR & Boxplot-Ausreißer',
+    formula: 'IQR = Q3 − Q1   (Box = mittlere 50 %)\nAusreißer: < Q1 − 1,5·IQR  oder  > Q3 + 1,5·IQR',
+    note: 'Q1 = 25 %, Q2 = 50 % (Median), Q3 = 75 %. Ein möglicher Ausreißer ist ein Grund zum Prüfen – kein automatischer Datenfehler!'
+  },
+  {
+    id: 'cs-stats-4',
+    topic: 'stats',
+    videoId: 'vid-ecdf',
+    title: 'Schiefe & ECDF F(t)',
+    formula: 'F(t) = (Anzahl Werte ≤ t) / n',
+    note: 'Schiefe immer nach dem langen Schwanz benennen (rechtsschief → Mean > Median). Die ECDF startet bei 0, fällt nie ab und endet bei 1.'
+  },
+  {
+    id: 'cs-stats-5',
+    topic: 'stats',
+    videoId: 'vid-scales',
+    title: 'Varianz (n − 1) & Standardabweichung',
+    formula: 's² = Σ(xᵢ − x̄)² / (n − 1)   ·   SD = √s²',
+    note: 'Stichprobenvarianz teilt durch n − 1 für eine erwartungstreue Schätzung. SD liegt wieder in der Original-Einheit (z. B. Minuten statt min²).'
+  },
+  {
+    id: 'cs-pandas-1',
+    topic: 'pandas',
+    videoId: 'vid-slicing',
+    title: 'Spalten auswählen, anlegen & löschen',
+    formula: "df['tip']  |  df[['total_bill', 'tip']]\ndf = df.drop('tip', axis=1)",
+    note: 'Mehrere Spalten brauchen doppelte Klammern [[ ]]. Bei drop() steht axis=1 für Spalten, axis=0 für Zeilen – und neu zuweisen nicht vergessen!'
+  },
+  {
+    id: 'cs-pandas-2',
+    topic: 'pandas',
+    videoId: 'vid-slicing',
+    title: 'Zeilen: iloc vs. loc & read_html',
+    formula: "df.iloc[0:4]   # Position (Ende exklusiv)\ndf.loc['NY']   # Index-Label",
+    note: 'iloc = integer location (Zahl), loc = label location (Name). Und pd.read_html(url) liefert immer eine LISTE von DataFrames (tables[0], tables[1]…).'
+  },
+  {
+    id: 'cs-pandas-3',
+    topic: 'pandas',
+    videoId: 'vid-plots',
+    title: 'groupby(), agg() & die 4 Plots',
+    formula: "df.groupby('day')['total_bill'].agg(['count','mean'])",
+    note: 'Scatterplot = 2 Zahlen · Histogramm = 1 Zahl in Bins · Boxplot = Streuung/Ausreißer nach Gruppe · Countplot = Kategorien zählen.'
+  },
+  {
+    id: 'cs-numpy-1',
+    topic: 'numpy',
+    videoId: 'vid-slicing',
+    title: 'NumPy Vektorisierung & .shape',
+    formula: 'arr = np.array([2, 3, 4]) → arr ** 2 == [4, 9, 16]\narr.shape → (Zeilen, Spalten) = (axis 0, axis 1)',
+    note: 'NumPy rechnet elementweise ohne Schleife und ist viel schneller als Python-Listen, weil alle Elemente denselben Typ haben.'
+  },
+  {
+    id: 'cs-numpy-2',
+    topic: 'numpy',
+    videoId: 'vid-slicing',
+    title: '2D-Slicing: arr[Zeile, Spalte]',
+    formula: 'arr[:, 1] → ganze Spalte 1\narr[1:, -1] → ab Zeile 1, letzte Spalte',
+    note: 'Python zählt ab 0. Erst Zeile, dann Spalte. Ein Doppelpunkt „:“ allein bedeutet schlicht „alle“.'
+  },
+  {
+    id: 'cs-python-1',
+    topic: 'python',
+    videoId: 'vid-pytraps',
+    title: 'Casting, Division & Operator-Rangfolge',
+    formula: 'int(9.9) == 9  ·  4 / 2 == 2.0 (float)\n() → ** → * / // % → + - → Vergl. → not → and → or',
+    note: 'int() schneidet ab und rundet nie. Normale Division „/“ erzeugt immer float. Und in der Logik bindet „and“ stärker als „or“.'
+  },
+  {
+    id: 'cs-python-2',
+    topic: 'python',
+    videoId: 'vid-pytraps',
+    title: 'Funktionen (return) & Datenstrukturen',
+    formula: 'Ohne return → Rückgabe ist None!\nlist [] · tuple () immut. · set {} eindeutig · dict {k:v}',
+    note: 'print() gibt nur Text aus, liefert aber nichts zurück. append() fügt 1 Element an, extend() alle einzeln. Sets erlauben kein s[0].'
   }
 ];
 
 window.DUW_QUESTIONS = [
-  /* ==================== 1. WAHRSCHEINLICHKEIT (14) ==================== */
+  /* ==================== 1. WAHRSCHEINLICHKEIT (MC) ==================== */
   {
     id: 'prob-1',
     topic: 'prob',
@@ -147,7 +334,7 @@ window.DUW_QUESTIONS = [
     id: 'prob-5',
     topic: 'prob',
     easy: true,
-    image: './assets/coins.jpg',
+    image: './assets/rain-window.jpg',
     scenario: 'Laut Wetterbericht regnet es morgen mit 30 % Wahrscheinlichkeit.',
     question: 'Wie groß ist die Wahrscheinlichkeit für das Gegenereignis „Es regnet nicht“?',
     options: ['70 % (1 − 0,30)', '30 %', '15 %', 'Kann man nicht berechnen'],
@@ -180,7 +367,7 @@ window.DUW_QUESTIONS = [
     id: 'prob-8',
     topic: 'prob',
     easy: false,
-    image: './assets/dice.jpg',
+    image: './assets/cafe.jpg',
     scenario: 'In einer Gruppe von 100 Gästen trinken 60 Kaffee (A), 40 essen Kuchen (B) und 20 machen beides (A und B).',
     question: 'Wie viele Gäste trinken Kaffee ODER essen Kuchen (oder beides)?',
     options: ['80 Gäste (60 + 40 − 20)', '100 Gäste (60 + 40)', '60 Gäste', '20 Gäste'],
@@ -219,7 +406,7 @@ window.DUW_QUESTIONS = [
     topic: 'prob',
     easy: true,
     image: './assets/dice.jpg',
-    scenario: 'Du wirfst zwei unterscheidbare faire Würfel (einen hellen und einen dunklen) gleichzeitig.',
+    scenario: 'Du wirfst zwei unterscheidbare faire Würfel gleichzeitig.',
     question: 'Wie viele verschiedene geordnete Würfel-Paare sind insgesamt möglich?',
     options: ['36 (6 × 6)', '12 (6 + 6)', '6', '18'],
     correct: 0,
@@ -229,12 +416,12 @@ window.DUW_QUESTIONS = [
     id: 'prob-12',
     topic: 'prob',
     easy: true,
-    image: './assets/coins.jpg',
-    scenario: 'In einem kleinen Beutel liegen 3 goldene und 7 silberne Münzen. Du ziehst blind eine heraus.',
-    question: 'Wie groß ist die Wahrscheinlichkeit, eine goldene Münze zu ziehen?',
+    image: './assets/marbles.jpg',
+    scenario: 'In einer Schale liegen 3 grüne und 7 rote Murmeln. Du ziehst blind eine heraus.',
+    question: 'Wie groß ist die Wahrscheinlichkeit, eine grüne Murmel zu ziehen?',
     options: ['3/10 (30 %)', '3/7 (43 %)', '7/10 (70 %)', '1/3 (33 %)'],
     correct: 0,
-    explanation: 'Es liegen 3 + 7 = 10 Münzen insgesamt im Beutel. 3 davon sind günstig → 3/10 = 30 %.'
+    explanation: 'Es liegen 3 + 7 = 10 Murmeln insgesamt in der Schale. 3 davon sind günstig → 3/10 = 30 %.'
   },
   {
     id: 'prob-13',
@@ -264,12 +451,12 @@ window.DUW_QUESTIONS = [
     explanation: 'Nach den Wahrscheinlichkeitsaxiomen gilt immer 0 ≤ P(A) ≤ 1 und P(Ω) = 1. Werte unter 0 oder über 1 sind unmöglich.'
   },
 
-  /* ==================== 2. BEDINGTE WAHRSCHEINLICHKEIT & BAYES (14) ==================== */
+  /* ==================== 2. BEDINGTE WAHRSCHEINLICHKEIT & BAYES (MC) ==================== */
   {
     id: 'cond-1',
     topic: 'cond',
     easy: true,
-    image: './assets/handwriting.jpg',
+    image: './assets/cafe.jpg',
     scenario: 'Ein Café hat 100 Bestellungen gezählt (Kaffee und Kuchen):',
     question: 'Wenn du schon weißt, dass ein Gast Kaffee bestellt hat: Wie hoch ist die Chance, dass er auch Kuchen nimmt — also P(Kuchen | Kaffee)?',
     visual: {
@@ -289,7 +476,7 @@ window.DUW_QUESTIONS = [
     id: 'cond-2',
     topic: 'cond',
     easy: true,
-    image: './assets/handwriting.jpg',
+    image: './assets/cafe.jpg',
     scenario: 'Nochmal dieselbe Café-Tabelle mit 100 Bestellungen:',
     question: 'Wie groß ist diesmal P(Kaffee | Kuchen) — also unter allen Kuchen-Gästen?',
     visual: {
@@ -334,14 +521,9 @@ window.DUW_QUESTIONS = [
     image: './assets/dice.jpg',
     scenario: 'Du wirfst einen roten und einen blauen Würfel. Beide sind unabhängig.',
     question: 'Wie prüfst du rechnerisch, ob zwei Ereignisse A und B unabhängig sind?',
-    options: [
-      'P(A und B) = P(A) × P(B)',
-      'P(A und B) = P(A) + P(B)',
-      'P(A und B) = 0',
-      'P(A) = P(B)'
-    ],
+    options: ['P(A und B) = P(A) × P(B)', 'P(A und B) = P(A) + P(B)', 'P(A und B) = 0', 'P(A) = P(B)'],
     correct: 0,
-    explanation: 'Bei Unabhängigkeit multipliziert man die Einzelwahrscheinlichkeiten: P(A und B) = P(A) × P(B). (Z. B. 1/6 × 1/6 = 1/36 für zwei Sechsen.)'
+    explanation: 'Bei Unabhängigkeit multipliziert man die Einzelwahrscheinlichkeiten: P(A und B) = P(A) × P(B).'
   },
   {
     id: 'cond-6',
@@ -396,7 +578,7 @@ window.DUW_QUESTIONS = [
     id: 'cond-10',
     topic: 'cond',
     easy: true,
-    image: './assets/coins.jpg',
+    image: './assets/marbles.jpg',
     scenario: 'In einer Schale liegen 3 grüne und 2 rote Murmeln. Du ziehst eine grüne Murmel und legst sie NICHT zurück.',
     question: 'Wie groß ist die Wahrscheinlichkeit, dass auch die zweite Murmel grün ist?',
     options: ['2/4 = 50 % (abhängig vom 1. Zug)', '3/5 = 60 %', '2/5 = 40 %', '3/4 = 75 %'],
@@ -407,7 +589,7 @@ window.DUW_QUESTIONS = [
     id: 'cond-11',
     topic: 'cond',
     easy: true,
-    image: './assets/coins.jpg',
+    image: './assets/marbles.jpg',
     scenario: 'Dieselbe Schale (3 grüne, 2 rote Murmeln) — diesmal legst du die gezogene Murmel wieder ZURÜCK.',
     question: 'Ändert sich die Wahrscheinlichkeit für Grün beim zweiten Zug?',
     options: ['Nein, sie bleibt 3/5 = 60 % (unabhängige Züge)', 'Ja, sie sinkt auf 2/4', 'Ja, sie steigt auf 4/5', 'Sie wird genau 50 %'],
@@ -429,7 +611,7 @@ window.DUW_QUESTIONS = [
     id: 'cond-13',
     topic: 'cond',
     easy: false,
-    image: './assets/handwriting.jpg',
+    image: './assets/rain-window.jpg',
     scenario: 'Ein Schnelltest für eine sehr seltene Krankheit (nur 1 von 1.000 Personen hat sie) ist zwar sehr genau, hat aber 5 % Fehlalarme.',
     question: 'Was zeigt der Satz von Bayes bei einem positiven Testergebnis?',
     options: [
@@ -445,20 +627,15 @@ window.DUW_QUESTIONS = [
     id: 'cond-14',
     topic: 'cond',
     easy: false,
-    image: './assets/handwriting.jpg',
+    image: './assets/rain-window.jpg',
     scenario: 'Für zwei beliebige Ereignisse A und B (auch wenn sie NICHT unabhängig sind):',
     question: 'Welche allgemeine Multiplikationsregel gilt IMMER?',
-    options: [
-      'P(A und B) = P(B | A) × P(A)',
-      'P(A und B) = P(A) × P(B)',
-      'P(A und B) = P(A) + P(B)',
-      'P(A und B) = P(A) / P(B)'
-    ],
+    options: ['P(A und B) = P(B | A) × P(A)', 'P(A und B) = P(A) × P(B)', 'P(A und B) = P(A) + P(B)', 'P(A und B) = P(A) / P(B)'],
     correct: 0,
     explanation: 'Die allgemeine Multiplikationsregel P(A und B) = P(B | A) × P(A) gilt immer – nur bei Unabhängigkeit vereinfacht sie sich zu P(A) × P(B).'
   },
 
-  /* ==================== 3. STATISTIK, BOXPLOTS & ECDF (16) ==================== */
+  /* ==================== 3. STATISTIK, BOXPLOTS & ECDF (MC) ==================== */
   {
     id: 'stats-1',
     topic: 'stats',
@@ -507,7 +684,7 @@ window.DUW_QUESTIONS = [
     id: 'stats-5',
     topic: 'stats',
     easy: true,
-    image: './assets/atlas-globe.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Eine Umfrage fragt die Zufriedenheit ab: „niedrig“, „mittel“, „hoch“.',
     question: 'Welches Skalenniveau liegt hier vor?',
     options: ['Ordinal (klare Rangfolge, aber keine exakten Abstände)', 'Nominal', 'Verhältnis (Ratio)', 'Intervall'],
@@ -548,12 +725,7 @@ window.DUW_QUESTIONS = [
     image: './assets/atlas-globe.jpg',
     scenario: 'In einem Boxplot liegt Q1 bei 10 und Q3 bei 20.',
     question: 'Wie groß ist der Interquartilsabstand (IQR) — also die Breite der Box?',
-    visual: {
-      type: 'boxplot',
-      q1: 'Q1 = 10',
-      med: 'Median',
-      q3: 'Q3 = 20'
-    },
+    visual: { type: 'boxplot', q1: 'Q1 = 10', med: 'Median', q3: 'Q3 = 20' },
     options: ['10 (Q3 − Q1)', '30 (Q3 + Q1)', '15', '5'],
     correct: 0,
     explanation: 'IQR = Q3 − Q1 = 20 − 10 = 10. Die Box umfasst genau die mittleren 50 % aller sortierten Daten.'
@@ -565,12 +737,7 @@ window.DUW_QUESTIONS = [
     image: './assets/atlas-globe.jpg',
     scenario: 'Nochmal der Datensatz mit Q1 = 10, Q3 = 20 und IQR = 10.',
     question: 'Ab welchem Wert gilt eine Beobachtung nach der 1,5·IQR-Regel als oberer Ausreißer?',
-    visual: {
-      type: 'boxplot',
-      q1: 'Q1 = 10',
-      med: 'IQR = 10',
-      q3: 'Q3 = 20'
-    },
+    visual: { type: 'boxplot', q1: 'Q1 = 10', med: 'IQR = 10', q3: 'Q3 = 20' },
     options: ['Über 35 (20 + 1,5 × 10)', 'Über 30 (20 + 10)', 'Über 25', 'Über 40'],
     correct: 0,
     explanation: 'Obere Grenze = Q3 + 1,5 × IQR = 20 + 15 = 35. Wichtig: Ein Ausreißer sollte untersucht, aber nicht blind gelöscht werden!'
@@ -611,7 +778,7 @@ window.DUW_QUESTIONS = [
     id: 'stats-12',
     topic: 'stats',
     easy: true,
-    image: './assets/atlas-globe.jpg',
+    image: './assets/rain-window.jpg',
     scenario: 'Temperatur in °C: 20 °C ist zwar 10 Grad wärmer als 10 °C, aber 0 °C bedeutet nicht „keine Temperatur“.',
     question: 'Welches Skalenniveau hat Temperatur in °C?',
     options: ['Intervallskala (Abstände sinnvoll, aber kein echter Nullpunkt)', 'Verhältnisskala (Ratio)', 'Ordinalskala', 'Nominalskala'],
@@ -633,7 +800,7 @@ window.DUW_QUESTIONS = [
     id: 'stats-14',
     topic: 'stats',
     easy: true,
-    image: './assets/atlas-globe.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Eine App fragt für eine Studie nur 5.000 Personen, die zufällig gerade online waren (Convenience Sampling).',
     question: 'Macht die hohe Zahl von 5.000 Antworten diese Stichprobe automatisch repräsentativ?',
     options: [
@@ -673,7 +840,7 @@ window.DUW_QUESTIONS = [
     explanation: 'Ein Scatterplot (plt.scatter) zeigt jedes Paar aus zwei Zahlen als Punkt – perfekt, um Trends und Zusammenhänge sofort zu sehen.'
   },
 
-  /* ==================== 4. PANDAS & PLOTS (14) ==================== */
+  /* ==================== 4. PANDAS & PLOTS (MC) ==================== */
   {
     id: 'pandas-1',
     topic: 'pandas',
@@ -708,12 +875,7 @@ window.DUW_QUESTIONS = [
     image: './assets/cafe.jpg',
     scenario: 'Du willst aus dem Café-DataFrame df die ZWEI Spalten „total_bill“ und „tip“ gleichzeitig herausholen.',
     question: 'Welche Schreibweise ist in Pandas richtig?',
-    options: [
-      "df[['total_bill', 'tip']]",
-      "df['total_bill', 'tip']",
-      "df('total_bill', 'tip')",
-      "df.cols('total_bill', 'tip')"
-    ],
+    options: ["df[['total_bill', 'tip']]", "df['total_bill', 'tip']", "df('total_bill', 'tip')", "df.cols('total_bill', 'tip')"],
     correct: 0,
     explanation: 'Für mehrere Spalten übergibst du eine Liste in den eckigen Klammern → doppelte eckige Klammern: df[[...]].'
   },
@@ -767,12 +929,7 @@ window.DUW_QUESTIONS = [
     image: './assets/cafe.jpg',
     scenario: 'Du willst wissen, wie hoch die durchschnittliche Rechnung pro Wochentag ist.',
     question: 'Welcher Pandas-Befehl liefert genau das?',
-    options: [
-      "df.groupby('day')['total_bill'].mean()",
-      "df.mean('day', 'total_bill')",
-      "df.sort('day')['total_bill']",
-      "df.describe('day')"
-    ],
+    options: ["df.groupby('day')['total_bill'].mean()", "df.mean('day', 'total_bill')", "df.sort('day')['total_bill']", "df.describe('day')"],
     correct: 0,
     explanation: 'groupby("day") teilt die Zeilen nach Wochentag auf, ["total_bill"] wählt die Zielspalte, und .mean() berechnet den Schnitt pro Gruppe.'
   },
@@ -783,12 +940,7 @@ window.DUW_QUESTIONS = [
     image: './assets/cafe.jpg',
     scenario: 'Du möchtest für jeden Wochentag gleich mehrere Kennzahlen (count, mean, median) in einer Übersicht.',
     question: 'Welche Methode hängst du an df.groupby("day")["total_bill"] an?',
-    options: [
-      ".agg(['count', 'mean', 'median'])",
-      ".all(['count', 'mean', 'median'])",
-      ".multi(['count', 'mean', 'median'])",
-      ".calc(['count', 'mean', 'median'])"
-    ],
+    options: [".agg(['count', 'mean', 'median'])", ".all(['count', 'mean', 'median'])", ".multi(['count', 'mean', 'median'])", ".calc(['count', 'mean', 'median'])"],
     correct: 0,
     explanation: 'Mit .agg([...]) (kurz für aggregate) kannst du mehrere statistische Funktionen gleichzeitig auf jede Gruppe anwenden.'
   },
@@ -799,12 +951,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Du liest Tabellen von einer Wikipedia-Seite mit tables = pd.read_html(url) ein.',
     question: 'Was genau gibt pd.read_html(...) zurück?',
-    options: [
-      'Eine Liste von DataFrames (z. B. Zugriff mit tables[1])',
-      'Immer genau einen einzelnen DataFrame',
-      'Einen langen Text-String',
-      'Ein Dictionary mit Spaltennamen'
-    ],
+    options: ['Eine Liste von DataFrames (z. B. Zugriff mit tables[1])', 'Immer genau einen einzelnen DataFrame', 'Einen langen Text-String', 'Ein Dictionary mit Spaltennamen'],
     correct: 0,
     explanation: 'Weil Webseiten oft viele <table>-Blöcke enthalten, liefert pd.read_html() immer eine Liste von DataFrames zurück.'
   },
@@ -831,12 +978,7 @@ window.DUW_QUESTIONS = [
     image: './assets/cafe.jpg',
     scenario: 'Direkt nach pd.read_csv() rufst du df.info() auf.',
     question: 'Welche Information liefert dir df.info()?',
-    options: [
-      'Spaltennamen, Anzahl nicht-leerer Einträge (Non-Null) und Datentypen.',
-      'Nur den Mittelwert jeder Spalte.',
-      'Die Sortierreihenfolge der Zeilen.',
-      'Die Wikipedia-Quelle der Datei.'
-    ],
+    options: ['Spaltennamen, Anzahl nicht-leerer Einträge (Non-Null) und Datentypen.', 'Nur den Mittelwert jeder Spalte.', 'Die Sortierreihenfolge der Zeilen.', 'Die Wikipedia-Quelle der Datei.'],
     correct: 0,
     explanation: 'Mit df.info() prüfst du sofort, wie viele Zeilen es gibt, ob Werte fehlen und welche Datentypen (int, float, object) vorliegen.'
   },
@@ -847,12 +989,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Du willst die Spalte „Payment ID“ zum Zeilen-Index machen — und später wieder zurücksetzen.',
     question: 'Welche beiden Pandas-Methoden erledigen das?',
-    options: [
-      "df.set_index('Payment ID') und df.reset_index()",
-      "df.make_index('Payment ID') und df.clear_index()",
-      "df.index('Payment ID') und df.unindex()",
-      "df.loc('Payment ID') und df.iloc()"
-    ],
+    options: ["df.set_index('Payment ID') und df.reset_index()", "df.make_index('Payment ID') und df.clear_index()", "df.index('Payment ID') und df.unindex()", "df.loc('Payment ID') und df.iloc()"],
     correct: 0,
     explanation: 'set_index() setzt eine Spalte als neuen Index; reset_index() macht daraus wieder eine normale Spalte mit Zahlenindex 0, 1, 2…'
   },
@@ -863,12 +1000,7 @@ window.DUW_QUESTIONS = [
     image: './assets/cafe.jpg',
     scenario: 'Du willst in Seaborn einen Boxplot vergleichen: Trinkgeld-Prozent (y) aufgeteilt nach Raucher-Status (x).',
     question: 'Welcher Befehl zeichnet genau diesen Boxplot?',
-    options: [
-      "sns.boxplot(data=df, x='smoker', y='tip_percentage')",
-      "plt.hist(data=df, x='smoker', y='tip_percentage')",
-      "sns.countplot(data=df, x='smoker', y='tip_percentage')",
-      "df.box('smoker', 'tip_percentage')"
-    ],
+    options: ["sns.boxplot(data=df, x='smoker', y='tip_percentage')", "plt.hist(data=df, x='smoker', y='tip_percentage')", "sns.countplot(data=df, x='smoker', y='tip_percentage')", "df.box('smoker', 'tip_percentage')"],
     correct: 0,
     explanation: 'In Seaborn übergibst du data=df, die Kategorie an x und die numerische Messgröße an y: sns.boxplot(data=df, x=..., y=...).'
   },
@@ -889,7 +1021,7 @@ window.DUW_QUESTIONS = [
     explanation: 'Für Zahlenverteilungen (z. B. Rechnungshöhe) nimmst du ein Histogramm mit bins; für kategoriale Häufigkeiten (z. B. Wochentag) einen Countplot.'
   },
 
-  /* ==================== 5. NUMPY & 2D-SLICING (12) ==================== */
+  /* ==================== 5. NUMPY & 2D-SLICING (MC) ==================== */
   {
     id: 'numpy-1',
     topic: 'numpy',
@@ -908,12 +1040,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Warum nutzt man in Data Science für Rechenoperationen lieber NumPy-Arrays statt normaler Python-Listen?',
     question: 'Was ist der Hauptgrund?',
-    options: [
-      'Alle Elemente haben denselben Typ und dieselbe Größe → deutlich schneller.',
-      'NumPy-Arrays können Text, Listen und Zahlen beliebig mischen.',
-      'Python-Listen können keine Zahlen speichern.',
-      'NumPy braucht keinen import-Befehl.'
-    ],
+    options: ['Alle Elemente haben denselben Typ und dieselbe Größe → deutlich schneller.', 'NumPy-Arrays können Text, Listen und Zahlen beliebig mischen.', 'Python-Listen können keine Zahlen speichern.', 'NumPy braucht keinen import-Befehl.'],
     correct: 0,
     explanation: 'Ein ndarray speichert homogene Elemente (gleicher Typ & Größe) kompakt im Speicher und rechnet dadurch extrem schnell.'
   },
@@ -935,11 +1062,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Schau dir diese 3×3-Kachelmatrix arr an (Zählung startet bei 0!):',
     question: 'Welche Zahl steht an der Stelle arr[0, 2]?',
-    visual: {
-      type: 'matrix',
-      values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      highlight: []
-    },
+    visual: { type: 'matrix', values: [1, 2, 3, 4, 5, 6, 7, 8, 9], highlight: [] },
     options: ['3 (Zeile 0, Spalte 2)', '7 (Spalte 0, Zeile 2)', '2', '6'],
     correct: 0,
     explanation: 'Erste Zahl = Zeile 0 (oberste Reihe: 1, 2, 3), zweite Zahl = Spalte 2 (ganz rechts) → 3!'
@@ -951,11 +1074,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Wieder unsere 3×3-Matrix arr (Zeilen 0–2, Spalten 0–2):',
     question: 'Was holt der Slice arr[:, 1] heraus?',
-    visual: {
-      type: 'matrix',
-      values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      highlight: [1, 4, 7]
-    },
+    visual: { type: 'matrix', values: [1, 2, 3, 4, 5, 6, 7, 8, 9], highlight: [1, 4, 7] },
     options: ['[2, 5, 8] — die mittlere Spalte', '[4, 5, 6] — die mittlere Zeile', '[1, 4, 7] — die erste Spalte', '[2, 3]'],
     correct: 0,
     explanation: 'Der Doppelpunkt „:“ allein bedeutet „alle“. Also: alle Zeilen, aber nur Spalte 1 → [2, 5, 8].'
@@ -967,11 +1086,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Nochmal dieselbe 3×3-Matrix arr:',
     question: 'Was bekommst du mit arr[2, :] (oder kurz arr[2])?',
-    visual: {
-      type: 'matrix',
-      values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      highlight: [6, 7, 8]
-    },
+    visual: { type: 'matrix', values: [1, 2, 3, 4, 5, 6, 7, 8, 9], highlight: [6, 7, 8] },
     options: ['[7, 8, 9] — die unterste Zeile', '[3, 6, 9] — die rechte Spalte', '[4, 5, 6] — die mittlere Zeile', 'Nur die 9'],
     correct: 0,
     explanation: 'Zeile 2 (die dritte Zeile, da ab 0 gezählt wird) und alle Spalten („:“) → [7, 8, 9].'
@@ -983,11 +1098,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Wieder die 3×3-Matrix arr:',
     question: 'Welche Werte liefert arr[1:, -1]?',
-    visual: {
-      type: 'matrix',
-      values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      highlight: [5, 8]
-    },
+    visual: { type: 'matrix', values: [1, 2, 3, 4, 5, 6, 7, 8, 9], highlight: [5, 8] },
     options: ['[6, 9]', '[4, 5, 6]', '[7, 8, 9]', '[3, 6, 9]'],
     correct: 0,
     explanation: '1: heißt „ab Zeile 1 bis zum Ende“ (Zeile 1 und 2), und -1 steht für die letzte Spalte → 6 und 9.'
@@ -1037,11 +1148,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Schau nochmal auf unsere 3×3-Matrix arr:',
     question: 'Welchen Ausschnitt wählt arr[:2, :2] aus?',
-    visual: {
-      type: 'matrix',
-      values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      highlight: [0, 1, 3, 4]
-    },
+    visual: { type: 'matrix', values: [1, 2, 3, 4, 5, 6, 7, 8, 9], highlight: [0, 1, 3, 4] },
     options: ['[[1, 2], [4, 5]] — die 2×2-Ecke oben links', '[[5, 6], [8, 9]] — die Ecke unten rechts', '[[1, 2, 3], [4, 5, 6]]', 'Nur die 5'],
     correct: 0,
     explanation: ':2 heißt „Index 0 und 1 (2 ist exklusiv)“. Für Zeilen UND Spalten ergibt das genau die 2×2-Ecke oben links.'
@@ -1050,7 +1157,7 @@ window.DUW_QUESTIONS = [
     id: 'numpy-12',
     topic: 'numpy',
     easy: true,
-    image: './assets/grid-tiles.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Du nutzt max(), import random und import numpy as np.',
     question: 'Welches davon gehört zur 3. Ebene (Drittanbieter-Paket, das man extra installieren muss)?',
     options: ['numpy (und pandas)', 'max() — Built-in', 'random — Standard-Library', 'print() — Built-in'],
@@ -1058,12 +1165,12 @@ window.DUW_QUESTIONS = [
     explanation: 'Ebene 1: Built-ins (max, print) ohne Import. Ebene 2: Standard-Library (random, os) mit Import. Ebene 3: 3rd-Party (numpy, pandas) erst installieren, dann importieren.'
   },
 
-  /* ==================== 6. PYTHON-BASICS & FALLEN (14) ==================== */
+  /* ==================== 6. PYTHON-BASICS & FALLEN (MC) ==================== */
   {
     id: 'py-1',
     topic: 'python',
     easy: true,
-    image: './assets/dice.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Du wandelst in Python eine Kommazahl mit int() um:',
     question: 'Welchen Wert hat int(9.9)?',
     options: ['9 (schneidet Nachkommastellen ab)', '10 (rundet auf)', '9.0', 'Ein Fehler'],
@@ -1110,10 +1217,7 @@ window.DUW_QUESTIONS = [
     image: './assets/handwriting.jpg',
     scenario: 'Eine Funktion berechnet etwas und gibt es nur mit print() aus:',
     question: 'Was steckt danach in der Variable x?',
-    visual: {
-      type: 'code',
-      code: 'def doppelt(n):\n    print(n * 2)\n\nx = doppelt(4)'
-    },
+    visual: { type: 'code', code: 'def doppelt(n):\n    print(n * 2)\n\nx = doppelt(4)' },
     options: ['None (weil return fehlt)', '8', '4', '"8"'],
     correct: 0,
     explanation: 'print() zeigt nur Text auf dem Bildschirm an. Ohne return gibt jede Python-Funktion automatisch None zurück!'
@@ -1125,12 +1229,7 @@ window.DUW_QUESTIONS = [
     image: './assets/grid-tiles.jpg',
     scenario: 'Du hast eine Liste mit doppelten Einträgen: x = [1, 2, 2, 3] und machst daraus s = set(x).',
     question: 'Was gilt für dieses Set s?',
-    options: [
-      'Es enthält {1, 2, 3} ohne Duplikate, aber s[0] funktioniert nicht.',
-      'Es enthält {1, 2, 3} und s[0] ergibt 1.',
-      'Es behält alle vier Elemente.',
-      'Es ist unveränderlich wie ein Tupel.'
-    ],
+    options: ['Es enthält {1, 2, 3} ohne Duplikate, aber s[0] funktioniert nicht.', 'Es enthält {1, 2, 3} und s[0] ergibt 1.', 'Es behält alle vier Elemente.', 'Es ist unveränderlich wie ein Tupel.'],
     correct: 0,
     explanation: 'Ein Set ist wie ein Beutel: keine Duplikate, keine Reihenfolge – deshalb kann man es nicht mit s[0] indizieren.'
   },
@@ -1149,15 +1248,10 @@ window.DUW_QUESTIONS = [
     id: 'py-8',
     topic: 'python',
     easy: true,
-    image: './assets/cafe.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Du startest eine while-Schleife: x = 1, while x < 5: print(x) — vergisst aber x = x + 1.',
     question: 'Was passiert beim Ausführen?',
-    options: [
-      'Eine Endlosschleife (Infinite Loop), weil x < 5 immer True bleibt.',
-      'Die Schleife zählt automatisch bis 4 hoch.',
-      'Python bricht nach 1 Durchlauf ab.',
-      'Es wird nichts ausgegeben.'
-    ],
+    options: ['Eine Endlosschleife (Infinite Loop), weil x < 5 immer True bleibt.', 'Die Schleife zählt automatisch bis 4 hoch.', 'Python bricht nach 1 Durchlauf ab.', 'Es wird nichts ausgegeben.'],
     correct: 0,
     explanation: 'Anders als bei for-Schleifen musst du bei while die Bedingung im Schleifenkörper selbst aktualisieren.'
   },
@@ -1165,15 +1259,10 @@ window.DUW_QUESTIONS = [
     id: 'py-9',
     topic: 'python',
     easy: true,
-    image: './assets/dice.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Du hast x = [1, 2, 3] und rufst einmal x.append([4, 5]) vs. x.extend([4, 5]) auf.',
     question: 'Wie lang ist die Liste danach jeweils?',
-    options: [
-      'append → Länge 4 (fügt die Liste als 1 Element an); extend → Länge 5 (fügt 4 und 5 einzeln an).',
-      'Beide ergeben Länge 5.',
-      'Beide ergeben Länge 4.',
-      'extend funktioniert nur mit Strings.'
-    ],
+    options: ['append → Länge 4 (fügt die Liste als 1 Element an); extend → Länge 5 (fügt 4 und 5 einzeln an).', 'Beide ergeben Länge 5.', 'Beide ergeben Länge 4.', 'extend funktioniert nur mit Strings.'],
     correct: 0,
     explanation: 'append() hängt sein Argument immer als EIN einzelnes Element an; extend() packt alle Elemente einzeln aus und hängt sie an.'
   },
@@ -1184,12 +1273,7 @@ window.DUW_QUESTIONS = [
     image: './assets/handwriting.jpg',
     scenario: 'Du speicherst Noten in einem Dictionary: noten = {"Lisa": 1.7, "Tom": 2.3} und schreibst noten["Lisa"] = 1.3.',
     question: 'Was passiert mit dem Dictionary?',
-    options: [
-      'Der Wert für „Lisa“ wird auf 1.3 aktualisiert (Keys bleiben eindeutig).',
-      'Es gibt danach zwei Einträge für „Lisa“.',
-      'Python wirft einen KeyError.',
-      '„Tom“ wird gelöscht.'
-    ],
+    options: ['Der Wert für „Lisa“ wird auf 1.3 aktualisiert (Keys bleiben eindeutig).', 'Es gibt danach zwei Einträge für „Lisa“.', 'Python wirft einen KeyError.', '„Tom“ wird gelöscht.'],
     correct: 0,
     explanation: 'In einem Dictionary ist jeder Schlüssel (Key) eindeutig: Eine Zuweisung an einen bestehenden Key überschreibt einfach dessen Wert.'
   },
@@ -1197,15 +1281,10 @@ window.DUW_QUESTIONS = [
     id: 'py-11',
     topic: 'python',
     easy: true,
-    image: './assets/dice.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'Du definierst konstante Daten mit runden Klammern: koordinaten = (51.96, 7.62).',
     question: 'Warum wählt man dafür oft ein Tupel statt einer Liste?',
-    options: [
-      'Tupel sind unveränderlich (immutable) und schneller — ideal für feste Werte.',
-      'Tupel können beliebig erweitert werden.',
-      'Listen können keine Kommazahlen speichern.',
-      'Tupel entfernen automatisch Duplikate.'
-    ],
+    options: ['Tupel sind unveränderlich (immutable) und schneller — ideal für feste Werte.', 'Tupel können beliebig erweitert werden.', 'Listen können keine Kommazahlen speichern.', 'Tupel entfernen automatisch Duplikate.'],
     correct: 0,
     explanation: 'Ein Tupel schützt deine Daten vor versehentlichem Ändern („write-protected“) und ist schneller als eine Liste.'
   },
@@ -1216,10 +1295,7 @@ window.DUW_QUESTIONS = [
     image: './assets/cafe.jpg',
     scenario: 'Du definierst eine Funktion mit Default-Argument:',
     question: 'Was gibt begruessung("Mia") zurück?',
-    visual: {
-      type: 'code',
-      code: 'def begruessung(name, text="Hallo"):\n    return text + " " + name'
-    },
+    visual: { type: 'code', code: 'def begruessung(name, text="Hallo"):\n    return text + " " + name' },
     options: ['"Hallo Mia"', 'TypeError (zweites Argument fehlt)', '"Mia"', 'None'],
     correct: 0,
     explanation: 'Wird ein Default-Argument beim Aufruf weggelassen, nutzt Python automatisch den Standardwert aus der Funktionszeile („Hallo“).'
@@ -1239,7 +1315,7 @@ window.DUW_QUESTIONS = [
     id: 'py-14',
     topic: 'python',
     easy: true,
-    image: './assets/handwriting.jpg',
+    image: './assets/study-books.jpg',
     scenario: 'In der Vorlesung wird Python als „dynamically typed“ bezeichnet (anders als Java oder C++).',
     question: 'Was bedeutet „dynamically typed“?',
     options: [
@@ -1250,5 +1326,401 @@ window.DUW_QUESTIONS = [
     ],
     correct: 0,
     explanation: 'Bei dynamischer Typisierung schreibst du einfach x = 5 statt int x = 5 – und darfst x später sogar mit einem Text neu belegen.'
+  },
+
+  /* ==================== 7. INTERAKTIV: 3×3 MATRIX ANTIPPEN (8) ==================== */
+  {
+    id: 'mt-1',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Tippe direkt die passenden Kacheln in der 3×3-Matrix arr an:',
+    question: 'Welche Kacheln wählt arr[:, 1] aus?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [1, 4, 7],
+    explanation: 'Der Doppelpunkt „:“ nimmt alle Zeilen, die 1 wählt die mittlere Spalte → 2, 5 und 8!'
+  },
+  {
+    id: 'mt-2',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Tippe genau das eine Element an (Zählung startet bei 0):',
+    question: 'Wo liegt arr[2, 0]?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [6],
+    explanation: 'Erst Zeile 2 (ganz unten), dann Spalte 0 (ganz links) → die 7!'
+  },
+  {
+    id: 'mt-3',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Markiere alle Kacheln dieses Slices:',
+    question: 'Was liefert arr[0, :] ?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [0, 1, 2],
+    explanation: 'Zeile 0 (ganz oben) und alle Spalten („:“) → 1, 2 und 3!'
+  },
+  {
+    id: 'mt-4',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: false,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Markiere den 2×2-Ausschnitt durch Antippen:',
+    question: 'Welche 4 Kacheln gehören zu arr[1:, 1:] ?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [4, 5, 7, 8],
+    explanation: 'Ab Zeile 1 (Zeile 1 & 2) und ab Spalte 1 (Spalte 1 & 2) → 5, 6, 8, 9!'
+  },
+  {
+    id: 'mt-5',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: false,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Denk an negative Indizes (-1 = ganz hinten):',
+    question: 'Markiere alle Kacheln von arr[1:, -1]',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [5, 8],
+    explanation: 'Ab Zeile 1 bis zum Ende und dort jeweils die letzte Spalte (-1) → 6 und 9.'
+  },
+  {
+    id: 'mt-6',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Markiere den oberen rechten Ausschnitt:',
+    question: 'Welche Kacheln wählt arr[:2, 2] aus?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [2, 5],
+    explanation: ':2 nimmt Zeile 0 und 1 (2 ist exklusiv!), und Spalte 2 ist ganz rechts → 3 und 6.'
+  },
+  {
+    id: 'mt-7',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Markiere genau die eine Kachel:',
+    question: 'Wo sitzt arr[1, 1] ?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [4],
+    explanation: 'Zeile 1, Spalte 1 ist genau die Mitte der 3×3-Matrix → 5!'
+  },
+  {
+    id: 'mt-8',
+    type: 'matrix_tap',
+    topic: 'numpy',
+    easy: false,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Markiere die ersten zwei Spalten komplett:',
+    question: 'Welche Kacheln gehören zu arr[:, :2] ?',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    targetIndices: [0, 1, 3, 4, 6, 7],
+    explanation: 'Alle Zeilen („:“) und Spalten 0 und 1 (:2 schließt 2 aus) → 1, 2, 4, 5, 7, 8.'
+  },
+
+  /* ==================== 8. INTERAKTIV: CODE- & FORMEL-LÜCKE (10) ==================== */
+  {
+    id: 'cf-1',
+    type: 'code_fill',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Vervollständige den Pandas-Befehl, um eine SPALTE zu löschen:',
+    question: 'Welcher Wert gehört in die Lücke?',
+    codeBefore: "df = df.drop('tip', axis=",
+    codeAfter: ')',
+    options: ['1', '0', "'col'", 'True'],
+    correct: 0,
+    explanation: 'In Pandas steht axis=1 für Spalten und axis=0 für Zeilen!'
+  },
+  {
+    id: 'cf-2',
+    type: 'code_fill',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Du möchtest die Zeile mit dem Index-Label „NY“ abrufen:',
+    question: 'Welche Methode füllt die Lücke richtig?',
+    codeBefore: 'df.',
+    codeAfter: "['NY']",
+    options: ['loc', 'iloc', 'row', 'find'],
+    correct: 0,
+    explanation: 'loc sucht nach dem Index-Label (Namen); iloc hingegen erwartet eine Positionsnummer.'
+  },
+  {
+    id: 'cf-3',
+    type: 'code_fill',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Du möchtest die ersten 4 Zeilen nach ihrer Positionsnummer 0 bis 3 holen:',
+    question: 'Welche Methode gehört in die Lücke?',
+    codeBefore: 'df.',
+    codeAfter: '[0:4]',
+    options: ['iloc', 'loc', 'pos', 'head'],
+    correct: 0,
+    explanation: 'iloc = integer location (Positionsnummern; genau wie beim Listen-Slicing ist die 4 exklusiv).'
+  },
+  {
+    id: 'cf-4',
+    type: 'code_fill',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Du möchtest für jeden Tag gleich mehrere Kennzahlen (count und mean) berechnen:',
+    question: 'Welche Methode fehlt hier?',
+    codeBefore: "df.groupby('day')['total_bill'].",
+    codeAfter: "(['count', 'mean'])",
+    options: ['agg', 'all', 'multi', 'stats'],
+    correct: 0,
+    explanation: 'Mit .agg([...]) wendest du mehrere Aggregationsfunktionen gleichzeitig auf jede Gruppe an.'
+  },
+  {
+    id: 'cf-5',
+    type: 'code_fill',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Du möchtest zählen, wie oft jeder Wochentag im Datensatz vorkommt:',
+    question: 'Welcher Seaborn-Plot passt in die Lücke?',
+    codeBefore: 'sns.',
+    codeAfter: "(data=df, x='day')",
+    options: ['countplot', 'boxplot', 'scatter', 'hist'],
+    correct: 0,
+    explanation: 'sns.countplot zählt automatisch die Häufigkeit jeder Kategorie (z. B. der Wochentage).'
+  },
+  {
+    id: 'cf-6',
+    type: 'code_fill',
+    topic: 'python',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Die Liste x = [1, 2] soll danach [1, 2, 3, 4] (Länge 4) sein:',
+    question: 'Welche Listen-Methode gehört in die Lücke?',
+    codeBefore: 'x = [1, 2]\nx.',
+    codeAfter: '([3, 4])',
+    options: ['extend', 'append', 'push', 'join'],
+    correct: 0,
+    explanation: 'extend() fügt die Elemente 3 und 4 einzeln an (Länge 4). append() würde [3, 4] als verschachtelte Liste anhängen (Länge 3).'
+  },
+  {
+    id: 'cf-7',
+    type: 'code_fill',
+    topic: 'python',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Die Funktion soll das Ergebnis wirklich an den Aufrufer zurückgeben (nicht None!):',
+    question: 'Welches Schlüsselwort fehlt?',
+    codeBefore: 'def summe(a, b):\n    ',
+    codeAfter: ' a + b',
+    options: ['return', 'print', 'output', 'give'],
+    correct: 0,
+    explanation: 'Nur mit return liefert eine Funktion einen Wert zurück, den man in einer Variable speichern kann.'
+  },
+  {
+    id: 'cf-8',
+    type: 'code_fill',
+    topic: 'cond',
+    easy: true,
+    image: './assets/rain-window.jpg',
+    scenario: 'Vervollständige die Grundformel für bedingte Wahrscheinlichkeit:',
+    question: 'Was steht im Nenner?',
+    codeBefore: 'P(A | B) = P(A und B) / ',
+    codeAfter: '',
+    options: ['P(B)', 'P(A)', 'P(A oder B)', '1'],
+    correct: 0,
+    explanation: 'Hinter dem Strich steht die Bedingung B – genau sie bildet die neue Bezugsgruppe im Nenner!'
+  },
+  {
+    id: 'cf-9',
+    type: 'code_fill',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Vervollständige die Formel für den Interquartilsabstand (Breite der Box):',
+    question: 'Welches Zeichen gehört in die Lücke?',
+    codeBefore: 'IQR = Q3 ',
+    codeAfter: ' Q1',
+    options: ['−', '+', '×', '÷'],
+    correct: 0,
+    explanation: 'Der Interquartilsabstand ist die Differenz zwischen dem oberen und unteren Quartil: IQR = Q3 − Q1.'
+  },
+  {
+    id: 'cf-10',
+    type: 'code_fill',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Vervollständige die Standard-Boxplot-Regel für obere Ausreißer:',
+    question: 'Welcher Faktor gehört in die Lücke?',
+    codeBefore: 'Obere Grenze = Q3 + ',
+    codeAfter: ' × IQR',
+    options: ['1,5', '2,0', '0,5', '3,0'],
+    correct: 0,
+    explanation: 'Die Standard-Regel nutzt immer den Faktor 1,5: Q1 − 1,5·IQR (unten) und Q3 + 1,5·IQR (oben).'
+  },
+
+  /* ==================== 9. BLITZ-SWIPE: RICHTIG ODER FALSCH (14) ==================== */
+  {
+    id: 'tf-1',
+    type: 'tf',
+    topic: 'python',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Blitz-Check · Python Casting',
+    question: 'int(9.9) rundet in Python automatisch auf 10 auf.',
+    correctBool: false,
+    explanation: 'Falsch! int() schneidet Nachkommastellen gnadenlos ab → int(9.9) ergibt 9.'
+  },
+  {
+    id: 'tf-2',
+    type: 'tf',
+    topic: 'stats',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Blitz-Check · Lagemaße',
+    question: 'Der Median ist robuster gegenüber extremen Ausreißern als der Mittelwert (Mean).',
+    correctBool: true,
+    explanation: 'Richtig! Ein Ausreißer zieht den Mean stark mit, während der mittlere Wert (Median) kaum reagiert.'
+  },
+  {
+    id: 'tf-3',
+    type: 'tf',
+    topic: 'cond',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Blitz-Check · Bedingte Wahrscheinlichkeit',
+    question: 'P(A | B) und P(B | A) sind immer genau gleich groß.',
+    correctBool: false,
+    explanation: 'Falsch! Sie haben verschiedene Nenner: P(Kuchen | Kaffee) = 50 %, aber P(Kaffee | Kuchen) = 75 %.'
+  },
+  {
+    id: 'tf-4',
+    type: 'tf',
+    topic: 'stats',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Blitz-Check · Stichproben',
+    question: 'Wenn eine Convenience-Stichprobe sehr groß ist (z. B. 10.000 Personen), ist sie automatisch unverzerrt.',
+    correctBool: false,
+    explanation: 'Falsch! Auch eine riesige verzerrte Stichprobe kann systematisch ganze Gruppen übersehen und täuschen.'
+  },
+  {
+    id: 'tf-5',
+    type: 'tf',
+    topic: 'python',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Blitz-Check · Datenstrukturen',
+    question: 'Auf das erste Element eines Python-Sets kann man einfach mit s[0] zugreifen.',
+    correctBool: false,
+    explanation: 'Falsch! Sets sind ungeordnet – s[0] wirft einen TypeError.'
+  },
+  {
+    id: 'tf-6',
+    type: 'tf',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Blitz-Check · ECDF',
+    question: 'Die empirische Verteilungsfunktion (ECDF) fällt niemals ab — sie steigt nur von 0 auf 1.',
+    correctBool: true,
+    explanation: 'Richtig! Da sie kumulierte Anteile ≤ t zählt, kann sie nach rechts niemals kleiner werden.'
+  },
+  {
+    id: 'tf-7',
+    type: 'tf',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Blitz-Check · Pandas Web-Import',
+    question: 'pd.read_html(url) liefert eine Liste von DataFrames zurück.',
+    correctBool: true,
+    explanation: 'Richtig! Webseiten haben oft mehrere Tabellen – deshalb greift man mit tables[0], tables[1] usw. zu.'
+  },
+  {
+    id: 'tf-8',
+    type: 'tf',
+    topic: 'cond',
+    easy: true,
+    image: './assets/rain-window.jpg',
+    scenario: 'Blitz-Check · Kausalität',
+    question: 'Wenn zwei Ereignisse statistisch abhängig sind, beweist das automatisch Ursache und Wirkung (Kausalität).',
+    correctBool: false,
+    explanation: 'Falsch! Abhängigkeit heißt nur, dass sie gemeinsam auftreten – nicht, dass das eine das andere verursacht.'
+  },
+  {
+    id: 'tf-9',
+    type: 'tf',
+    topic: 'prob',
+    easy: true,
+    image: './assets/coins.jpg',
+    scenario: 'Blitz-Check · Münzwurf',
+    question: 'Wenn eine faire Münze viermal hintereinander Kopf gezeigt hat, ist beim 5. Wurf Zahl wahrscheinlicher.',
+    correctBool: false,
+    explanation: 'Falsch! Eine faire Münze hat kein Gedächtnis – die Chance bleibt bei jedem einzelnen Wurf genau 50 %.'
+  },
+  {
+    id: 'tf-10',
+    type: 'tf',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Blitz-Check · Ausreißer',
+    question: 'Ein potenzieller Ausreißer im Boxplot ist immer ein Messfehler und sollte sofort gelöscht werden.',
+    correctBool: false,
+    explanation: 'Falsch! Ein Ausreißer ist ein Anlass zum Nachschauen, kann aber ein völlig echter, wichtiger Wert sein.'
+  },
+  {
+    id: 'tf-11',
+    type: 'tf',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Blitz-Check · NumPy',
+    question: 'Bei einem 2D-NumPy-Array nennt .shape immer zuerst die Anzahl der Zeilen und dann die Spalten.',
+    correctBool: true,
+    explanation: 'Richtig! Immer erst axis 0 (Zeilen), dann axis 1 (Spalten).'
+  },
+  {
+    id: 'tf-12',
+    type: 'tf',
+    topic: 'python',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Blitz-Check · Funktionen',
+    question: 'Eine Python-Funktion ohne return-Anweisung gibt automatisch None zurück.',
+    correctBool: true,
+    explanation: 'Richtig! Selbst wenn sie etwas mit print() ausgibt, ist der Rückgabewert ohne return immer None.'
+  },
+  {
+    id: 'tf-13',
+    type: 'tf',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Blitz-Check · Pandas drop()',
+    question: "Der Aufruf df.drop('tip', axis=1) ohne Neuzuweisung verändert df dauerhaft.",
+    correctBool: false,
+    explanation: "Falsch! Standardmäßig gibt drop() eine Kopie zurück – für eine dauerhafte Änderung brauchst du df = df.drop('tip', axis=1)."
+  },
+  {
+    id: 'tf-14',
+    type: 'tf',
+    topic: 'prob',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Blitz-Check · Murmeln ziehen',
+    question: 'Beim Ziehen OHNE Zurücklegen sind der erste und der zweite Zug voneinander abhängig.',
+    correctBool: true,
+    explanation: 'Richtig! Weil eine Murmel fehlt, ändern sich die Wahrscheinlichkeiten für den zweiten Zug.'
   }
 ];
