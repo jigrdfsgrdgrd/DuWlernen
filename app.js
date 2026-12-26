@@ -455,6 +455,7 @@
     btnCloseInfo: document.getElementById('btn-close-info'),
     modalInfo: document.getElementById('modal-info'),
     chkDarkMode: document.getElementById('chk-dark-mode'),
+    chkAnimBg: document.getElementById('chk-anim-bg'),
     chkSound: document.getElementById('chk-sound'),
     statMastered: document.getElementById('stat-mastered'),
     statVideos: document.getElementById('stat-videos'),
@@ -482,6 +483,7 @@
       .forEach((v) => v.classList.remove('view-active'));
     viewEl.classList.add('view-active');
     el.tabBar.classList.toggle('hidden', !showTabs);
+    if (window.DUW_LIVING) window.DUW_LIVING.refreshActive();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -622,6 +624,7 @@
     el.videoEl.poster = vid.poster;
     el.videoEl.src = vid.src;
     el.videoEl.load();
+    if (window.DUW_LIVING) window.DUW_LIVING.setAmbient(vid.poster);
 
     showView(el.viewPlayer, false);
   }
@@ -1241,6 +1244,7 @@
 
   function openModal() {
     el.chkDarkMode.checked = isDarkTheme();
+    if (el.chkAnimBg && window.DUW_LIVING) el.chkAnimBg.checked = window.DUW_LIVING.isEnabled();
     el.chkSound.checked = soundEnabled;
     el.statMastered.textContent = String(progress.mastered.length);
     el.statVideos.textContent = `${progress.watchedVideos.length}/${VIDEOS.length}`;
@@ -1270,6 +1274,13 @@
     sfx.tap();
     applyTheme(el.chkDarkMode.checked);
   });
+
+  if (el.chkAnimBg) {
+    el.chkAnimBg.addEventListener('change', () => {
+      sfx.tap();
+      if (window.DUW_LIVING) window.DUW_LIVING.setEnabled(el.chkAnimBg.checked);
+    });
+  }
 
   el.chkSound.addEventListener('change', () => {
     soundEnabled = el.chkSound.checked;

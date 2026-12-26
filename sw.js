@@ -1,9 +1,10 @@
-const CACHE_NAME = 'duw-lernen-v3';
+const CACHE_NAME = 'duw-lernen-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './questions.js',
+  './living-bg.js',
   './app.js',
   './manifest.webmanifest',
   './assets/app-icon.png',
