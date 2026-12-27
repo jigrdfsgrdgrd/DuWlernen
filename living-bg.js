@@ -33,6 +33,8 @@
     if (src.includes('study-books')) return 'books';
     if (src.includes('atlas-globe')) return 'globe';
     if (src.includes('dice')) return 'dice';
+    if (src.includes('hourglass')) return 'hourglass';
+    if (src.includes('crystal')) return 'crystal';
     return 'sunbeams';
   }
 
@@ -108,6 +110,27 @@
     if (scene === 'rain') return createRainState();
     if (scene === 'cafe') return createSteamState();
     if (scene === 'coins') return createCoinsState();
+    if (scene === 'hourglass') {
+      const grains = [];
+      for (let i = 0; i < 16; i++) {
+        grains.push({
+          phase: Math.random(),
+          xOff: (Math.random() - 0.5) * 0.014,
+          r: 1.0 + Math.random() * 1.1
+        });
+      }
+      return { motes: createMotes(12), grains };
+    }
+    if (scene === 'crystal') {
+      return {
+        motes: createMotes(14),
+        prisms: [
+          { x: 0.48, y: 0.44, phase: 0.3, speed: 0.42 },
+          { x: 0.58, y: 0.56, phase: 2.1, speed: 0.36 },
+          { x: 0.39, y: 0.52, phase: 4.0, speed: 0.48 }
+        ]
+      };
+    }
     return { motes: createMotes(16) };
   }
 
@@ -287,6 +310,33 @@
       const by = 0.35 * h;
       drawGlint(ctx, bx, by, 30, 0.22 * (0.5 + 0.5 * Math.sin(t * 0.75)));
       drawSoftMotes(ctx, w, h, state.motes, t, dt, '255, 244, 218');
+      return;
+    }
+
+    if (scene === 'hourglass') {
+      drawSunbeams(ctx, w, h, t, '255, 239, 204');
+      for (const gr of state.grains) {
+        gr.phase = (gr.phase + dt * 0.45) % 1;
+        const px = (0.5 + gr.xOff) * w;
+        const py = (0.46 + gr.phase * 0.26) * h;
+        const a = Math.sin(gr.phase * Math.PI) * 0.55;
+        ctx.fillStyle = `rgba(244, 224, 178, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, gr.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawSoftMotes(ctx, w, h, state.motes, t, dt, '255, 245, 220');
+      return;
+    }
+
+    if (scene === 'crystal') {
+      drawSunbeams(ctx, w, h, t, '255, 246, 226');
+      for (const pr of state.prisms) {
+        const wave = Math.max(0, Math.sin(t * pr.speed + pr.phase));
+        const sharp = wave * wave * wave;
+        drawGlint(ctx, pr.x * w, pr.y * h, 28 + sharp * 20, 0.34 * sharp);
+      }
+      drawSoftMotes(ctx, w, h, state.motes, t, dt, '255, 249, 235');
       return;
     }
 

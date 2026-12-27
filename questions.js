@@ -51,6 +51,22 @@ window.DUW_TOPICS = [
     image: './assets/study-books.jpg',
     caption: 'Typen, Listen, Schleifen & Klausurfallen',
     accent: '#5B4B6B'
+  },
+  {
+    id: 'dist',
+    title: 'Verteilungen',
+    shortTitle: 'Verteilungen',
+    image: './assets/marbles.jpg',
+    caption: 'PMF, CDF, Binomial, Poisson & Stetige PDF',
+    accent: '#2D6A62'
+  },
+  {
+    id: 'conv',
+    title: 'LLN, CLT & Clustering',
+    shortTitle: 'Konvergenz & Cluster',
+    image: './assets/atlas-globe.jpg',
+    caption: 'Lorenz/Gini, Grenzwertsatz, Korrelation & Dendrogramm',
+    accent: '#7A5438'
   }
 ];
 
@@ -134,6 +150,36 @@ window.DUW_VIDEOS = [
     poster: './assets/dice.jpg',
     src: './assets/videos/08_python_fallen.mp4',
     takeaway: 'int() schneidet ab, „/“ liefert float, and bindet vor or, ohne return kommt None zurück, append (+1) vs. extend (einzeln).'
+  },
+  {
+    id: 'vid-dist',
+    topic: 'dist',
+    title: 'Diskrete & Stetige Verteilungen',
+    subtitle: 'Bernoulli bis Poisson, Overdispersion bei Arztbesuchen & warum P(X = 5) stetig gleich 0 ist.',
+    duration: '0:59',
+    poster: './assets/marbles.jpg',
+    src: './assets/videos/09_diskrete_stetige_verteilungen.mp4',
+    takeaway: 'Poisson fordert Mean = Varianz (sonst Overdispersion). Bei stetigen Dichten ist die Wahrscheinlichkeit eine Fläche – ein einzelner Punkt hat P = 0.'
+  },
+  {
+    id: 'vid-clt',
+    topic: 'conv',
+    title: 'Gini, LLN & Zentraler Grenzwertsatz',
+    subtitle: 'Lorenz-Kurve, laufender Mittelwert vs. Glockenkurve der Mittelwerte und Standardfehler σ/√n.',
+    duration: '0:59',
+    poster: './assets/atlas-globe.jpg',
+    src: './assets/videos/10_lln_clt_gini.mp4',
+    takeaway: 'LLN = laufender Mittelwert nähert sich μ. CLT = viele Stichproben-Mittelwerte werden normalverteilt (SE = σ/√n) – die Originaldaten bleiben aber schief!'
+  },
+  {
+    id: 'vid-cluster',
+    topic: 'conv',
+    title: 'Korrelation & Hierarchisches Clustering',
+    subtitle: 'Einheitenloses r ∈ [−1, +1], Standardisieren, Single Linkage und Dendrogramm-Schnitt.',
+    duration: '1:04',
+    poster: './assets/grid-tiles.jpg',
+    src: './assets/videos/11_korrelation_clustering.mp4',
+    takeaway: 'Korrelation r ist einheitenlos und beweist keine Kausalität. Vor Distanzen standardisieren; ein horizontaler Schnitt im Dendrogramm zählt die Cluster.'
   }
 ];
 
@@ -281,6 +327,54 @@ window.DUW_CHEATSHEET = [
     title: 'Funktionen (return) & Datenstrukturen',
     formula: 'Ohne return → Rückgabe ist None!\nlist [] · tuple () immut. · set {} eindeutig · dict {k:v}',
     note: 'print() gibt nur Text aus, liefert aber nichts zurück. append() fügt 1 Element an, extend() alle einzeln. Sets erlauben kein s[0].'
+  },
+  {
+    id: 'cs-dist-1',
+    topic: 'dist',
+    videoId: 'vid-dist',
+    title: 'PMF, CDF & Erwartungswert diskret',
+    formula: 'Σ P(X = k) = 1   ·   P(X > k) = 1 − F(k)\nE[X] = Σ xₖ · P(X = xₖ)',
+    note: 'Die PMF gibt Einzelwahrscheinlichkeiten, die CDF F(k) summiert alle Werte ≤ k. Über 1 − F(k) bekommst du sofort „größer als k“.'
+  },
+  {
+    id: 'cs-dist-2',
+    topic: 'dist',
+    videoId: 'vid-dist',
+    title: 'Bernoulli, Binomial, Hypergeom. & Geometrisch',
+    formula: 'Bernoulli: 1 Versuch · Binomial: n mit Z. (p fest)\nHypergeom.: ohne Z. · Geometrisch: bis 1. Treffer (qᵏ⁻¹·p)',
+    note: 'Bei sehr großer Grundgesamtheit (z. B. 20.190 Zeilen) liegen mit/ohne Zurücklegen extrem nah beieinander – bei kleinen Urnen nicht!'
+  },
+  {
+    id: 'cs-dist-3',
+    topic: 'dist',
+    videoId: 'vid-dist',
+    title: 'Poisson, Overdispersion & Stetige PDF',
+    formula: 'Poisson: Mean = Varianz = λ (Var ≫ Mean = Overdispersion)\nStetig: P(a < X ≤ b) = Fläche = F(b) − F(a) · P(X = c) = 0',
+    note: 'Stimmt nur der Mittelwert, passt das Poisson-Modell trotzdem nicht bei Overdispersion. Bei stetigen Dichten hat jeder einzelne exakte Punkt Wahrscheinlichkeit 0.'
+  },
+  {
+    id: 'cs-conv-1',
+    topic: 'conv',
+    videoId: 'vid-clt',
+    title: 'Variationskoeffizient (CV), Lorenz-Kurve & Gini',
+    formula: 'CV = SD / Mean   ·   Gini = 1 − 2 × Fläche unter Lorenz',
+    note: 'Gini = 0 bedeutet Gleichverteilung (Diagonale), Gini = 1 maximale Konzentration. Je weiter die Lorenz-Kurve durchhängt, desto höher die Konzentration.'
+  },
+  {
+    id: 'cs-conv-2',
+    topic: 'conv',
+    videoId: 'vid-clt',
+    title: 'LLN vs. CLT & Standardfehler (SE)',
+    formula: 'SE = σ / √n   (4× größeres n → halbe Streuung!)',
+    note: 'LLN: laufender Mittelwert nähert sich μ. CLT: Verteilung vieler Stichproben-Mittelwerte wird glockenförmig – die Originaldaten bleiben aber schief!'
+  },
+  {
+    id: 'cs-conv-3',
+    topic: 'conv',
+    videoId: 'vid-cluster',
+    title: 'Korrelation r & Hierarchisches Clustering',
+    formula: 'r = Cov(X,Y) / (SD_x · SD_y) ∈ [−1, +1]   (einheitenlos)\nStandardisieren: z = (x − Mean) / SD · Single Linkage = min. Abstand',
+    note: 'Korrelation ≠ Kausalität! Vor dem Clustering Spalten standardisieren; ein horizontaler Schnitt im Dendrogramm zählt die verbleibenden Cluster.'
   }
 ];
 
@@ -2469,5 +2563,579 @@ window.DUW_QUESTIONS = [
     options: ['−', '+', '×', '÷'],
     correct: 0,
     explanation: 'Die gemeinsamen Fälle (A und B) werden einmal abgezogen, sonst wären sie doppelt gezählt.'
+  },
+
+  /* ==================== 16. NOTEBOOK 12: DISKRETE & STETIGE VERTEILUNGEN (18 KARTEN) ==================== */
+  {
+    id: 'dist-1',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Bei den Arztbesuchen (Notebook 12) gilt P(X = 0) = 0,31 und die kumulative Verteilung F(2) = 0,64.',
+    question: 'Warum ist F(2) immer mindestens so groß wie P(X = 0)?',
+    options: [
+      'Weil F(2) = P(X = 0) + P(X = 1) + P(X = 2) alle Wahrscheinlichkeiten bis 2 aufsummiert.',
+      'Weil F(2) immer gleich 2 × P(X = 0) ist.',
+      'Weil P(X = 0) immer kleiner als 0,5 sein muss.',
+      'Weil F(2) nur die Ausreißer zählt.'
+    ],
+    correct: 0,
+    explanation: 'Die CDF F(k) akkumuliert alle Wahrscheinlichkeiten von 0 bis k – deshalb gilt immer F(2) ≥ F(0) = P(X = 0).'
+  },
+  {
+    id: 'dist-2',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Die Summe aller Balken einer diskreten Wahrscheinlichkeitsfunktion (PMF) über alle möglichen Werte k:',
+    question: 'Welchen Wert muss die Summe aller PMF-Werte immer ergeben?',
+    options: ['Genau 1,0 (100 %)', 'Den Erwartungswert E[X]', 'Die Anzahl n der Zeilen', '0'],
+    correct: 0,
+    explanation: 'Da genau ein möglicher Ausgang eintreten muss, summieren sich alle Einzelwahrscheinlichkeiten einer PMF immer auf 1,0.'
+  },
+  {
+    id: 'dist-3',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Bei den Arztbesuchen haben 64 % der Einträge höchstens 2 Besuche, also F(2) = 0,64.',
+    question: 'Wie groß ist dann P(X > 2) — also MEHR als 2 Arztbesuche?',
+    options: ['0,36 (1 − 0,64 = 36 %)', '0,64 (64 %)', '0,32 (32 %)', 'Kann man aus F(2) nicht berechnen'],
+    correct: 0,
+    explanation: 'Gegenereignis über die CDF: P(X > 2) = 1 − F(2) = 1 − 0,64 = 0,36.'
+  },
+  {
+    id: 'dist-4',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Ein einzelner Eintrag wird geprüft: „mindestens 1 Arztbesuch“ (Erfolg, p = 0,69) oder „0 Besuche“ (Misserfolg, q = 0,31).',
+    question: 'Welche Verteilung beschreibt GENAU EINEN solchen Ja/Nein-Versuch?',
+    options: ['Bernoulli-Verteilung', 'Poisson-Verteilung', 'Normalverteilung', 'Stetige Gleichverteilung'],
+    correct: 0,
+    explanation: 'Ein einzelner Versuch mit genau zwei Ausgängen (Erfolg p / Misserfolg 1−p) heißt Bernoulli-Versuch.'
+  },
+  {
+    id: 'dist-5',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Du ziehst 3 Einträge unabhängig MIT Zurücklegen (p bleibt jedes Mal konstant) und zählst die Erfolge.',
+    question: 'Welches Modell passt zu „Anzahl Erfolge in n unabhängigen Versuchen mit konstantem p“?',
+    options: ['Binomialverteilung', 'Geometrische Verteilung', 'Hypergeometrische Verteilung', 'Lorenz-Kurve'],
+    correct: 0,
+    explanation: 'Binomial(n, p) zählt die Erfolge bei fester Versuchsanzahl n und gleichbleibender Erfolgswahrscheinlichkeit p (mit Zurücklegen).'
+  },
+  {
+    id: 'dist-6',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Du ziehst aus einer kleinen Urne mit 10 Kugeln 3 Kugeln OHNE Zurücklegen und zählst die grünen.',
+    question: 'Warum passt hier die hypergeometrische statt der Binomialverteilung?',
+    options: [
+      'Weil sich die Wahrscheinlichkeit p nach jedem Zug ohne Zurücklegen verändert.',
+      'Weil man nur 1 Kugel zieht.',
+      'Weil die Kugeln stetig verteilt sind.',
+      'Weil die Varianz gleich λ ist.'
+    ],
+    correct: 0,
+    explanation: 'Ohne Zurücklegen ändern sich die Anteile nach jedem Zug – genau das modelliert die hypergeometrische Verteilung! (Bei n = 20.190 ist der Unterschied dagegen winzig.)'
+  },
+  {
+    id: 'dist-7',
+    topic: 'dist',
+    easy: true,
+    image: './assets/coins.jpg',
+    scenario: 'Du wirfst so lange, bis der ALLERERSTE Erfolg eintritt (z. B. zwei Misserfolge, dann beim 3. Versuch Erfolg: q² · p).',
+    question: 'Welche Verteilung zählt die Anzahl Versuche bis zum ERSTEN Erfolg?',
+    options: ['Geometrische Verteilung', 'Binomialverteilung', 'Poisson-Verteilung', 'Gleichverteilung'],
+    correct: 0,
+    explanation: 'Die geometrische Verteilung fragt immer: „Auf welchem Versuch klappt es zum ersten Mal?“ → P(erster Erfolg bei Zug k) = q^(k−1) · p.'
+  },
+  {
+    id: 'dist-8',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Im Notebook 12 werden echte Arztbesuche (Mean = 2,86, Varianz = 20,29) mit einem Poisson-Modell verglichen.',
+    question: 'Woran siehst du sofort, dass hier „Overdispersion“ vorliegt und Poisson schlecht passt?',
+    options: [
+      'Die beobachtete Varianz (20,29) ist viel größer als der Mittelwert (2,86) — Poisson fordert Mean = Varianz.',
+      'Der Mittelwert ist positiv.',
+      'Es gibt überhaupt Einträge mit 0 Besuchen.',
+      'Die Stichprobe hat über 1.000 Zeilen.'
+    ],
+    correct: 0,
+    explanation: 'Bei Poisson sind Mittelwert und Varianz beide gleich λ. Ist die echte Varianz viel größer (hier 7× größer!), spricht man von Overdispersion.'
+  },
+  {
+    id: 'dist-9',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Eine theoretische Wartezeit X ist stetig gleichverteilt zwischen 0 und 10 Minuten (Dichte-Höhe = 0,1).',
+    question: 'Wie berechnest du die Wahrscheinlichkeit P(2 < X ≤ 7) bei dieser stetigen Verteilung?',
+    options: [
+      'Als Fläche unter der PDF: (7 − 2) × 0,1 = 0,50 (also F(7) − F(2)).',
+      'Einfach 7 − 2 = 5.',
+      'Als einzelnen Punkt P(X = 5).',
+      'Als Modus der Wartezeit.'
+    ],
+    correct: 0,
+    explanation: 'Bei stetigen Verteilungen ist jede Intervall-Wahrscheinlichkeit die Fläche unter der Dichtefunktion (PDF) — gleichwertig zu F(b) − F(a).'
+  },
+  {
+    id: 'dist-10',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Dieselbe stetige Wartezeit X zwischen 0 und 10 Minuten:',
+    question: 'Wie groß ist die Wahrscheinlichkeit für einen EINZELNEN exakten Wert wie P(X = 5,00000…)?',
+    options: ['Immer exakt 0 (ein einzelner Punkt hat keine Breite/Fläche)', '0,1 (die Höhe der Dichte)', '0,5', '1/10'],
+    correct: 0,
+    explanation: 'Merksatz für alle stetigen Verteilungen: Eine Linie an einem einzigen Punkt hat Breite 0 → Fläche 0 → P(X = exakt c) = 0!'
+  },
+  {
+    id: 'dist-sl-1',
+    type: 'slider',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Wartezeit X gleichverteilt auf [0, 10] Minuten (Höhe der Dichte = 0,1).',
+    question: 'Zieh den Regler auf P(2 < X ≤ 7) in Prozent:',
+    min: 0,
+    max: 100,
+    step: 5,
+    start: 20,
+    answer: 50,
+    tolerance: 0,
+    unit: ' %',
+    explanation: 'Breite (7 − 2 = 5) × Höhe (0,1) = 0,50 = genau 50 %!'
+  },
+  {
+    id: 'dist-sl-2',
+    type: 'slider',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Bei den Arztbesuchen aus Notebook 12 gilt F(2) = 0,64 (64 % haben höchstens 2 Besuche).',
+    question: 'Stell P(X > 2) in Prozent ein:',
+    min: 0,
+    max: 100,
+    step: 2,
+    start: 50,
+    answer: 36,
+    tolerance: 0,
+    unit: ' %',
+    explanation: 'P(X > 2) = 100 % − F(2) = 100 % − 64 % = 36 %.'
+  },
+  {
+    id: 'dist-ma-1',
+    type: 'match',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Verbinde jede diskrete Verteilung mit dem, was sie beschreibt:',
+    question: 'Die 4 diskreten Verteilungen zuordnen',
+    pairs: [
+      ['Bernoulli', 'Genau 1 Ja/Nein-Versuch'],
+      ['Binomial', 'Treffer in n Zügen mit Zurücklegen'],
+      ['Hypergeometrisch', 'Treffer ohne Zurücklegen'],
+      ['Geometrisch', 'Züge bis zum 1. Treffer']
+    ],
+    explanation: 'Frage dich immer: 1 Versuch oder n? Mit oder ohne Zurücklegen? Oder warten bis zum ersten Treffer?'
+  },
+  {
+    id: 'dist-or-1',
+    type: 'order',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Bringe die Schritte von einer diskreten PMF bis zur Standardabweichung in die richtige Reihenfolge:',
+    question: 'Von der PMF zur Streuung',
+    items: [
+      'PMF P(X = k) für alle Werte bestimmen',
+      'Erwartungswert E[X] = Σ xₖ·P(X = xₖ) berechnen',
+      'Abweichungen (xₖ − E[X])² mit PMF gewichten → Varianz',
+      'Wurzel aus Varianz ziehen → Standardabweichung'
+    ],
+    explanation: 'Erst brauchst du den kompletten Erwartungswert E[X], bevor du die Abweichungen zur Varianz und SD berechnen kannst.'
+  },
+  {
+    id: 'dist-or-2',
+    type: 'order',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Wie bestimmst du bei einer stetigen Verteilung die Wahrscheinlichkeit eines Intervalls?',
+    question: 'Stetige Wahrscheinlichkeit Schritt für Schritt',
+    items: [
+      'Dichtefunktion (PDF) des Modells kennen',
+      'Intervall [a, b] statt Einzelpunkt wählen',
+      'Fläche unter der PDF zwischen a und b bestimmen',
+      'Alternativ direkt F(b) − F(a) über die CDF ablesen'
+    ],
+    explanation: 'Bei stetigen Modellen geben nur Intervalle (Flächen = F(b) − F(a)) positive Wahrscheinlichkeiten.'
+  },
+  {
+    id: 'dist-cf-1',
+    type: 'code_fill',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Du kennst die kumulative Wahrscheinlichkeit F(2) = P(X ≤ 2) und suchst P(X > 2):',
+    question: 'Welche Zahl gehört in die Lücke?',
+    codeBefore: 'P(X > 2) = ',
+    codeAfter: ' - F(2)',
+    options: ['1', '0', '2', 'n'],
+    correct: 0,
+    explanation: 'Da X ≤ 2 und X > 2 zusammen 100 % (= 1) ergeben, gilt immer P(X > k) = 1 − F(k).'
+  },
+  {
+    id: 'dist-tf-1',
+    type: 'tf',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Blitz-Check · Stetige Verteilungen',
+    question: 'Bei einer stetigen Verteilung mit Dichtefunktion hat ein einzelner exakter Wert wie P(X = 5) immer die Wahrscheinlichkeit 0.',
+    correctBool: true,
+    explanation: 'Richtig! Nur Intervalle haben eine Fläche > 0; ein einzelner Punkt hat Breite 0.'
+  },
+  {
+    id: 'dist-tf-2',
+    type: 'tf',
+    topic: 'dist',
+    easy: true,
+    image: './assets/marbles.jpg',
+    scenario: 'Blitz-Check · Poisson-Verteilung',
+    question: 'Bei einem Poisson-Modell sind Erwartungswert und Varianz beide gleich λ.',
+    correctBool: true,
+    explanation: 'Richtig! Genau deshalb erkennt man Overdispersion sofort daran, dass die echte Varianz deutlich größer als der Mittelwert ist.'
+  },
+
+  /* ==================== 17. NOTEBOOK 13: KONVERGENZ, GINI, KORRELATION & CLUSTERING (20 KARTEN) ==================== */
+  {
+    id: 'conv-1',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Beim Diamanten-Datensatz (53.940 Zeilen) berechnest du CV = SD / Mean = 1,01.',
+    question: 'Was ist der Vorteil des Variationskoeffizienten (CV) gegenüber der normalen Standardabweichung?',
+    options: [
+      'CV ist einheitenlos und misst die relative Streuung im Verhältnis zum Mittelwert.',
+      'CV ist immer kleiner als 0.',
+      'CV funktioniert nur für nominale Kategorien.',
+      'CV ignoriert den Mittelwert komplett.'
+    ],
+    correct: 0,
+    explanation: 'Weil du SD durch Mean teilst, kürzt sich die Einheit (z. B. USD) weg – so kannst du Streuungen verschiedener Skalen direkt vergleichen.'
+  },
+  {
+    id: 'conv-2',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Die Lorenz-Kurve der Diamantenpreise hängt deutlich unterhalb der 45°-Diagonale durch (Gini = 0,51).',
+    question: 'Was bedeutet ein Gini-Koeffizient von 0 bzw. von 1?',
+    options: [
+      '0 = alle Werte sind völlig gleich; 1 = maximale Konzentration auf einen einzelnen Fall.',
+      '0 = maximale Ungleichheit; 1 = alle Werte gleich.',
+      'Gini zeigt immer nur Einkommensungleichheit.',
+      'Gini ist dasselbe wie der Median.'
+    ],
+    correct: 0,
+    explanation: 'Liegt die Lorenz-Kurve exakt auf der Diagonale, ist Gini = 0 (völlig gleich). Je tiefer sie durchhängt, desto näher rückt Gini an 1.'
+  },
+  {
+    id: 'conv-3',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Du ziehst 250.000-mal mit Zurücklegen aus den Diamantenpreisen und verfolgst den laufenden Mittelwert.',
+    question: 'Welcher Satz erklärt, warum der laufende Mittelwert sich immer enger an den wahren Erwartungswert μ annähert?',
+    options: [
+      'Gesetz der großen Zahlen (Law of Large Numbers, LLN)',
+      'Satz von Bayes',
+      'Single Linkage',
+      'Overdispersion'
+    ],
+    correct: 0,
+    explanation: 'Das Gesetz der großen Zahlen (LLN) sagt: Mit wachsender Ziehungszahl konvergiert der laufende Durchschnitt gegen den echten Erwartungswert.'
+  },
+  {
+    id: 'conv-4',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Die Diamantenpreise selbst sind stark rechtsschief. Du bildest 5.000 Stichproben der Größe n = 50 und plottest ihre 5.000 Mittelwerte.',
+    question: 'Was sagt der Zentrale Grenzwertsatz (CLT) über dieses Histogramm der 5.000 Mittelwerte?',
+    options: [
+      'Die Verteilung der Stichproben-Mittelwerte wird glockenförmig (näherungsweise normalverteilt) um μ.',
+      'Die ursprünglichen Diamantenpreise werden plötzlich symmetrisch.',
+      'Alle 5.000 Mittelwerte sind exakt gleich 0.',
+      'Die Streuung der Mittelwerte wird mit größerem n immer breiter.'
+    ],
+    correct: 0,
+    explanation: 'Der CLT betrifft die Verteilung vieler Stichproben-Mittelwerte: Sie wird bei größerem n glockenförmig und schmaler – die Rohdaten bleiben aber schief!'
+  },
+  {
+    id: 'conv-5',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Der theoretische Standardfehler des Mittelwerts lautet SE = σ / √n.',
+    question: 'Was passiert mit dem Standardfehler SE, wenn du die Stichprobengröße n vervierfachst (z. B. von 10 auf 40)?',
+    options: [
+      'Er halbiert sich (weil √4 = 2 im Nenner steht).',
+      'Er wird viermal so groß.',
+      'Er sinkt auf ein Viertel.',
+      'Er bleibt unverändert.'
+    ],
+    correct: 0,
+    explanation: 'Wegen der Wurzel √n im Nenner musst du n vervierfachen, um die Streuung der Stichproben-Mittelwerte zu halbieren!'
+  },
+  {
+    id: 'conv-6',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Zwischen Karat (carat) und Preis (price) beträgt die Kovarianz 1742,73 und die Pearson-Korrelation r = +0,92.',
+    question: 'Warum nutzt man zum Vergleichen meistens die Korrelation r statt der Kovarianz?',
+    options: [
+      'r ist einheitenlos und liegt immer zwischen −1 und +1 (Kovarianz hängt von den Einheiten ab).',
+      'Kovarianz ist immer positiv.',
+      'r beweist automatisch Kausalität.',
+      'Kovarianz kann man in Python nicht berechnen.'
+    ],
+    correct: 0,
+    explanation: 'Rechnet man USD in Cent um, verzehnfacht bzw. verhundertfacht sich die Kovarianz – die Korrelation r bleibt exakt +0,92!'
+  },
+  {
+    id: 'conv-7',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Vor dem Hierarchischen Clustering der 5 Diamanten-Schliffe (Good, Very Good, Premium, Ideal, Fair) werden carat, depth und table standardisiert.',
+    question: 'Warum standardisiert man die Spalten mit (x − Mean) / SD vor der Abstandsberechnung?',
+    options: [
+      'Damit Merkmale mit großen Zahlen (z. B. table ≈ 58) nicht kleine Skalen (carat ≈ 0,8) dominieren.',
+      'Damit alle Werte negativ werden.',
+      'Um Zeilen zufällig zu löschen.',
+      'Weil Euklidische Abstände nur für ganze Zahlen funktionieren.'
+    ],
+    correct: 0,
+    explanation: 'Ohne Standardisierung würden große Zahlenwerte den Euklidischen Abstand allein bestimmen – z-Standardisierung macht alle Features vergleichbar.'
+  },
+  {
+    id: 'conv-8',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Beim Hierarchischen Clustering in Notebook 13 wird „Single Linkage“ verwendet.',
+    question: 'Wie definiert Single Linkage den Abstand zwischen zwei Clustern?',
+    options: [
+      'Als kleinsten paarweisen Abstand zwischen je einem Mitglied aus beiden Clustern.',
+      'Als größten Abstand zwischen den äußersten Punkten.',
+      'Als Differenz der Cluster-Größen.',
+      'Als Median der Preise.'
+    ],
+    correct: 0,
+    explanation: 'Single Linkage = „nächster Nachbar“ (minimaler Abstand zwischen zwei Clustern); Complete Linkage wäre umgekehrt der maximale Abstand.'
+  },
+  {
+    id: 'conv-9',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Im Diamanten-Dendrogramm verschmelzen Good+Very Good bei 0,95, +Premium bei 1,18, +Ideal bei 2,01 und +Fair bei 2,48.',
+    question: 'Wie viele Cluster bleiben übrig, wenn du das Dendrogramm waagerecht bei Abstand 2,0 schneidest?',
+    options: [
+      '3 Cluster: {Good, Very Good, Premium}, {Ideal} und {Fair}',
+      '1 einziger Cluster',
+      '5 einzelne Cluster',
+      '2 Cluster'
+    ],
+    correct: 0,
+    explanation: 'Bei Höhe 2,0 sind nur die Verschmelzungen unter 2,0 bereits passiert (0,95 und 1,18). Ideal (2,01) und Fair (2,48) sind noch getrennt → 3 Cluster!'
+  },
+  {
+    id: 'conv-sl-1',
+    type: 'slider',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Eine Verteilung hat σ = 100. Du ziehst Stichproben der Größe n = 4 (Standardfehler SE = σ / √n).',
+    question: 'Zieh den Regler auf den theoretischen Standardfehler SE:',
+    min: 10,
+    max: 100,
+    step: 5,
+    start: 75,
+    answer: 50,
+    tolerance: 0,
+    unit: '',
+    explanation: 'SE = 100 / √4 = 100 / 2 = 50!'
+  },
+  {
+    id: 'conv-sl-2',
+    type: 'slider',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Im Diamanten-Dendrogramm (5 Kategorien) liegen zwei Verschmelzungen unterhalb von 2,0 (0,95 und 1,18) und zwei darüber (2,01 und 2,48).',
+    question: 'Wie viele Cluster erhältst du beim horizontalen Schnitt bei 2,0?',
+    min: 1,
+    max: 5,
+    step: 1,
+    start: 2,
+    answer: 3,
+    tolerance: 0,
+    unit: ' Cluster',
+    explanation: 'Start: 5 Kategorien − 2 Verschmelzungen unterhalb von 2,0 = genau 3 Cluster!'
+  },
+  {
+    id: 'conv-ma-1',
+    type: 'match',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Verbinde die Begriffe aus Notebook 12 & 13 mit ihrer Kernaussage:',
+    question: 'Verteilungen & Konvergenz zuordnen',
+    pairs: [
+      ['Poisson (λ)', 'Mean und Varianz sind beide λ'],
+      ['Overdispersion', 'Echte Varianz viel größer als Mean'],
+      ['LLN', 'Laufender Mittelwert → μ'],
+      ['CLT', 'Mittelwerte werden glockenförmig']
+    ],
+    explanation: 'LLN betrifft den laufenden Durchschnitt, CLT die Form vieler Stichproben-Mittelwerte.'
+  },
+  {
+    id: 'conv-ma-2',
+    type: 'match',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Verbinde jedes Maß aus Notebook 13 mit seiner richtigen Eigenschaft:',
+    question: 'Konzentration & Zusammenhang',
+    pairs: [
+      ['Lorenz-Kurve', 'Kumulierter Anteil Wert vs. Objekte'],
+      ['Gini = 0', 'Alle Werte vollkommen gleich'],
+      ['Kovarianz', 'Hängt von den Einheiten ab'],
+      ['Korrelation r', 'Einheitenlos zwischen −1 und +1']
+    ],
+    explanation: 'Lorenz & Gini messen Konzentration; Kovarianz hat Einheiten, Pearson-r ist auf [−1, +1] normiert.'
+  },
+  {
+    id: 'conv-ma-3',
+    type: 'match',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Verbinde die 4 Bausteine des Hierarchischen Clusterings:',
+    question: 'Clustering-Begriffe zuordnen',
+    pairs: [
+      ['Standardisieren', '(x − Mean) / SD für faire Skalen'],
+      ['Euklidischer Abstand', 'Luftlinie √Σ(a − b)²'],
+      ['Single Linkage', 'Kleinster Abstand zw. Clustern'],
+      ['Dendrogramm', 'Baum aller Verschmelzungen']
+    ],
+    explanation: 'Erst standardisieren, dann Euklidische Distanzen messen, per Single Linkage verschmelzen und im Dendrogramm schneiden.'
+  },
+  {
+    id: 'conv-or-1',
+    type: 'order',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Tippe die 4 Schritte des Hierarchischen Clusterings (Notebook 13) in der richtigen Reihenfolge an:',
+    question: 'Workflow: Hierarchisches Clustering',
+    items: [
+      'Features pro Gruppe standardisieren (z-Score)',
+      'Paarweise Euklidische Distanzmatrix berechnen',
+      'Nächstgelegene Cluster wiederholt verschmelzen',
+      'Dendrogramm bei gewünschter Höhe schneiden'
+    ],
+    explanation: 'Ohne Schritt 1 (Standardisieren) verzerren unterschiedliche Maßeinheiten die Distanzmatrix.'
+  },
+  {
+    id: 'conv-or-2',
+    type: 'order',
+    topic: 'conv',
+    easy: false,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'In welcher Reihenfolge verschmelzen die Diamanten-Schliffe im Dendrogramm von Notebook 13 (von kleinster zu größter Distanz)?',
+    question: 'Merge-Reihenfolge im Dendrogramm',
+    items: [
+      'Good + Very Good (Distanz 0,95)',
+      '+ Premium (Distanz 1,18)',
+      '+ Ideal (Distanz 2,01)',
+      '+ Fair als Letztes (Distanz 2,48)'
+    ],
+    explanation: 'Good und Very Good liegen am engsten beieinander (0,95), Fair weicht am stärksten ab und schließt sich erst bei 2,48 an.'
+  },
+  {
+    id: 'conv-cf-1',
+    type: 'code_fill',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Vervollständige den theoretischen Standardfehler des Mittelwerts in NumPy:',
+    question: 'Welche NumPy-Funktion fehlt im Nenner?',
+    codeBefore: 'se = sd_price / np.',
+    codeAfter: '(n)',
+    options: ['sqrt', 'square', 'log', 'abs'],
+    correct: 0,
+    explanation: 'SE = σ / √n → in NumPy schreibst du np.sqrt(n)!'
+  },
+  {
+    id: 'conv-cf-2',
+    type: 'code_fill',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Du willst aus zwei binären Spalten A und B eine gemeinsame Wahrscheinlichkeitstabelle bauen:',
+    question: 'Welche Pandas-Funktion erzeugt die Kreuztabelle?',
+    codeBefore: 'joint = pd.',
+    codeAfter: "(A, B, normalize='all')",
+    options: ['crosstab', 'groupby', 'describe', 'read_csv'],
+    correct: 0,
+    explanation: "pd.crosstab(A, B, normalize='all') erstellt sofort die gemeinsame Wahrscheinlichkeitstabelle (Joint Distribution)."
+  },
+  {
+    id: 'conv-cf-3',
+    type: 'code_fill',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Du möchtest die komplette Korrelationsmatrix für carat, price, depth und table anzeigen:',
+    question: 'Welche Pandas-Methode gehört in die Lücke?',
+    codeBefore: "df[['carat', 'price', 'depth', 'table']].",
+    codeAfter: '()',
+    options: ['corr', 'cov_r', 'pearson', 'link'],
+    correct: 0,
+    explanation: 'df[features].corr() berechnet automatisch alle paarweisen Pearson-Korrelationen zwischen den gewählten Spalten.'
+  },
+  {
+    id: 'conv-tf-1',
+    type: 'tf',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Blitz-Check · Zentraler Grenzwertsatz (CLT)',
+    question: 'Durch eine größere Stichprobe n wird die ursprüngliche Diamantenpreis-Verteilung selbst normalverteilt.',
+    correctBool: false,
+    explanation: 'Falsch! Die Originalverteilung der Preise bleibt rechtsschief – nur die Verteilung vieler Stichproben-MITTELWERTE wird glockenförmig!'
+  },
+  {
+    id: 'conv-tf-2',
+    type: 'tf',
+    topic: 'conv',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Blitz-Check · Korrelation vs. Kausalität',
+    question: 'Eine sehr hohe Korrelation von r = +0,92 zwischen Karat und Preis beweist für sich allein schon Kausalität.',
+    correctBool: false,
+    explanation: 'Falsch! Auch ein starker linearer Zusammenhang (r = +0,92) beweist rein statistisch niemals allein eine Ursache-Wirkungs-Beziehung.'
   }
 ];

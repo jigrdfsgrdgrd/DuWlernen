@@ -25,11 +25,11 @@
 
   const HERO_POOL = [
     { img: './assets/coins.jpg', caption: 'Drei Münzen, ein Gedanke — jede Runde frisch gemischt' },
+    { img: './assets/marbles.jpg', caption: 'Diskret & stetig — Verteilungen entspannt verstehen' },
+    { img: './assets/atlas-globe.jpg', caption: 'Von Lorenz & CLT bis zum Hierarchischen Clustering' },
     { img: './assets/marbles.jpg', caption: 'Mit und ohne Zurücklegen — anschaulich statt abstrakt' },
     { img: './assets/rain-window.jpg', caption: 'Entspannte 3-Minuten-Runden für die Feiertage' },
-    { img: './assets/study-books.jpg', caption: 'Verstehen, anwenden und sicher in die Prüfung gehen' },
-    { img: './assets/cafe.jpg', caption: 'Alltagsbeispiele statt trockener Theorie' },
-    { img: './assets/atlas-globe.jpg', caption: 'Statistik & Daten Schritt für Schritt begreifen' }
+    { img: './assets/study-books.jpg', caption: 'Verstehen, anwenden und sicher in die Prüfung gehen' }
   ];
 
   // -------------------- Gentle Acoustic Web Audio (No External Files) --------------------
@@ -252,7 +252,7 @@
     }
 
     if (mode === 'exam') {
-      // Balanced 15-question mock exam across all 6 topics (varied formats, no quick TF)
+      // Balanced 15-question mock exam across all 8 topics (varied formats, no quick TF)
       const examPool = QUESTIONS.filter((q) => {
         const f = getFormat(q);
         return f !== 'tf' && f !== 'match';
@@ -261,7 +261,7 @@
       const used = new Set();
       const topicOrder = shuffle(TOPICS.map((t) => t.id));
       topicOrder.forEach((tid, idx) => {
-        const quota = idx < 3 ? 3 : 2; // 3+3+3+2+2+2 = 15
+        const quota = idx < 7 ? 2 : 1; // 7*2 + 1 = 15 across all 8 chapters!
         const tPool = shuffle(examPool.filter((q) => q.topic === tid));
         for (const q of tPool.slice(0, quota)) {
           picked.push(q);
@@ -713,7 +713,7 @@
         ? 'Themen, bei denen du zuletzt unsicher warst, stehen automatisch ganz oben.'
         : 'Alle Kernformeln & Syntax-Regeln – sobald du Fragen übst, sortieren sich deine Schwächen nach oben.';
     } else {
-      el.spickerIntro.textContent = 'Alle 18 wichtigsten Regeln geordnet nach den 6 Vorlesungs-Kapiteln.';
+      el.spickerIntro.textContent = `Alle ${CHEATSHEET.length} wichtigsten Regeln geordnet nach den ${TOPICS.length} Vorlesungs-Kapiteln.`;
     }
 
     el.spickerFocusBadge.textContent = missedTopics.size > 0
