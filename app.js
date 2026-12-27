@@ -252,22 +252,24 @@
     }
 
     if (mode === 'exam') {
-      // Balanced 15-question mock exam across all 6 topics (MC + Code-Fill + Matrix-Tap)
-      const nonTf = QUESTIONS.filter((q) => getFormat(q) !== 'tf');
+      // Balanced 15-question mock exam across all 6 topics (varied formats, no quick TF)
+      const examPool = QUESTIONS.filter((q) => {
+        const f = getFormat(q);
+        return f !== 'tf' && f !== 'match';
+      });
       const picked = [];
       const used = new Set();
-      // 2-3 questions per topic
       const topicOrder = shuffle(TOPICS.map((t) => t.id));
       topicOrder.forEach((tid, idx) => {
         const quota = idx < 3 ? 3 : 2; // 3+3+3+2+2+2 = 15
-        const tPool = shuffle(nonTf.filter((q) => q.topic === tid));
+        const tPool = shuffle(examPool.filter((q) => q.topic === tid));
         for (const q of tPool.slice(0, quota)) {
           picked.push(q);
           used.add(q.id);
         }
       });
       if (picked.length < EXAM_SIZE) {
-        for (const q of shuffle(nonTf)) {
+        for (const q of shuffle(examPool)) {
           if (picked.length >= EXAM_SIZE) break;
           if (!used.has(q.id)) {
             picked.push(q);
@@ -317,10 +319,19 @@
       takeFrom(unseenPool, target);
       takeFrom(masteredPool, target);
     } else {
-      // Ensure lively variety: pull up to 2 interactive special cards (matrix/code_fill/tf) into mixed rounds
-      if (mode === 'mix') {
-        const specials = shuffle(unseenPool.filter((q) => getFormat(q) !== 'mc'));
-        takeFrom(specials, 2);
+      // Pull up to 4 DISTINCT interactive formats (slider, match, order, table_tap, matrix_tap, code_fill)
+      const richFormats = shuffle(['slider', 'match', 'order', 'table_tap', 'matrix_tap', 'code_fill']);
+      const maxSpecials = mode === 'mix' ? 4 : 3;
+      let specialsAdded = 0;
+      const candidateOrder = [...missedPool, ...unseenPool, ...masteredPool];
+      for (const fmt of richFormats) {
+        if (specialsAdded >= maxSpecials || picked.length >= target) break;
+        const matchCard = candidateOrder.find((q) => getFormat(q) === fmt && !pickedIds.has(q.id));
+        if (matchCard) {
+          picked.push(matchCard);
+          pickedIds.add(matchCard.id);
+          specialsAdded++;
+        }
       }
       takeFrom(missedPool, Math.min(3, Math.ceil(target / 3)));
       takeFrom(unseenPool, target);
@@ -345,6 +356,8 @@
   let playerReturnTab = 'videos';
   let examTimerHandle = null;
   let matrixSelected = new Set();
+  let tableSelected = new Set();
+  let orderPicked = [];
 
   let session = {
     mode: 'mix',
@@ -858,6 +871,43 @@
       return;
     }
 
+    if (fmt === 'table_tap') {
+      el.cardVisual.classList.remove('hidden');
+      tableSelected = new Set();
+      const headers = q.headers.map((h) => `<th>${h}</th>`).join('');
+      const rowsHtml = q.rows.map((row, rIdx) => {
+        const cells = row.map((cell, cIdx) => {
+          if (cIdx === 0) return `<td>${cell}</td>`;
+          return `<td><button type="button" class="table-tap-btn" data-cell="${rIdx}-${cIdx}">${cell}</button></td>`;
+        }).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
+      el.cardVisual.innerHTML = `<table class="mini-table is-interactive"><thead><tr>${headers}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+
+      el.cardVisual.querySelectorAll('.table-tap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (session.answeredCurrent) return;
+          sfx.tap();
+          const key = btn.dataset.cell;
+          if (tableSelected.has(key)) {
+            tableSelected.delete(key);
+            btn.classList.remove('is-selected');
+          } else {
+            tableSelected.add(key);
+            btn.classList.add('is-selected');
+          }
+          el.btnCheckMatrix.disabled = tableSelected.size === 0;
+        });
+      });
+      return;
+    }
+
+    if (fmt === 'slider' || fmt === 'match' || fmt === 'order') {
+      el.cardVisual.classList.add('hidden');
+      el.cardVisual.innerHTML = '';
+      return;
+    }
+
     const visual = q.visual;
     if (!visual) {
       el.cardVisual.classList.add('hidden');
@@ -919,7 +969,15 @@
     el.cardImg.src = q.image;
     el.cardTopicPill.textContent = topicLabel(q.topic);
 
-    const fmtLabels = { matrix_tap: 'Antippen', code_fill: 'Code-Lücke', tf: 'Blitz-Swipe' };
+    const fmtLabels = {
+      matrix_tap: 'Matrix antippen',
+      table_tap: 'Tabelle antippen',
+      code_fill: 'Code-Lücke',
+      slider: 'Zahlen-Regler',
+      match: 'Paare zuordnen',
+      order: 'Reihenfolge',
+      tf: 'Blitz-Swipe'
+    };
     if (fmtLabels[fmt]) {
       el.cardFormatPill.textContent = fmtLabels[fmt];
       el.cardFormatPill.classList.remove('hidden');
@@ -945,6 +1003,29 @@
       el.btnCheckMatrix.disabled = true;
       el.btnCheckMatrix.textContent = session.mode === 'exam' ? 'Auswahl bestätigen' : 'Auswahl prüfen';
       el.btnCheckMatrix.onclick = () => handleMatrixSubmit(q);
+      return;
+    }
+
+    if (fmt === 'table_tap') {
+      el.btnCheckMatrix.classList.remove('hidden');
+      el.btnCheckMatrix.disabled = true;
+      el.btnCheckMatrix.textContent = session.mode === 'exam' ? 'Zelle bestätigen' : 'Auswahl prüfen';
+      el.btnCheckMatrix.onclick = () => handleTableSubmit(q);
+      return;
+    }
+
+    if (fmt === 'slider') {
+      renderSliderQuestion(q);
+      return;
+    }
+
+    if (fmt === 'match') {
+      renderMatchQuestion(q);
+      return;
+    }
+
+    if (fmt === 'order') {
+      renderOrderQuestion(q);
       return;
     }
 
@@ -1099,6 +1180,271 @@
     }
 
     finishQuestionStep(q, isRight);
+  }
+
+  function handleTableSubmit(q) {
+    if (session.answeredCurrent || tableSelected.size === 0) return;
+    session.answeredCurrent = true;
+    el.btnCheckMatrix.classList.add('hidden');
+
+    const targetSet = new Set(q.targetCells);
+    const isRight =
+      tableSelected.size === targetSet.size &&
+      [...targetSet].every((k) => tableSelected.has(k));
+
+    if (session.mode !== 'exam') {
+      el.cardVisual.querySelectorAll('.table-tap-btn').forEach((btn) => {
+        btn.disabled = true;
+        const k = btn.dataset.cell;
+        btn.classList.remove('is-selected');
+        if (targetSet.has(k) && tableSelected.has(k)) btn.classList.add('is-correct');
+        else if (!targetSet.has(k) && tableSelected.has(k)) btn.classList.add('is-wrong');
+        else if (targetSet.has(k) && !tableSelected.has(k)) btn.classList.add('is-missed');
+      });
+    }
+
+    finishQuestionStep(q, isRight);
+  }
+
+  function formatSliderVal(val, unit) {
+    const str = Number.isInteger(val) ? String(val) : String(val).replace('.', ',');
+    return `${str}${unit || ''}`;
+  }
+
+  function renderSliderQuestion(q) {
+    const box = document.createElement('div');
+    box.className = 'slider-box';
+
+    const readout = document.createElement('div');
+    readout.className = 'slider-readout';
+    readout.textContent = formatSliderVal(q.start, q.unit);
+
+    const targetPill = document.createElement('div');
+    targetPill.className = 'slider-target-pill hidden';
+
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.className = 'editorial-range';
+    input.min = String(q.min);
+    input.max = String(q.max);
+    input.step = String(q.step);
+    input.value = String(q.start);
+    input.setAttribute('aria-label', q.question);
+
+    const bounds = document.createElement('div');
+    bounds.className = 'slider-bounds';
+    bounds.innerHTML = `<span>${formatSliderVal(q.min, q.unit)}</span><span>${formatSliderVal(q.max, q.unit)}</span>`;
+
+    input.addEventListener('input', () => {
+      readout.textContent = formatSliderVal(parseFloat(input.value), q.unit);
+    });
+
+    box.appendChild(readout);
+    box.appendChild(targetPill);
+    box.appendChild(input);
+    box.appendChild(bounds);
+    el.optionsContainer.appendChild(box);
+
+    el.btnCheckMatrix.classList.remove('hidden');
+    el.btnCheckMatrix.disabled = false;
+    el.btnCheckMatrix.textContent = session.mode === 'exam' ? 'Wert bestätigen' : 'Wert prüfen';
+    el.btnCheckMatrix.onclick = () => {
+      if (session.answeredCurrent) return;
+      session.answeredCurrent = true;
+      input.disabled = true;
+      el.btnCheckMatrix.classList.add('hidden');
+
+      const pickedVal = parseFloat(input.value);
+      const tol = q.tolerance || 0;
+      const isRight = Math.abs(pickedVal - q.answer) <= tol + 1e-9;
+
+      if (session.mode !== 'exam' && !isRight) {
+        readout.classList.add('is-wrong');
+        targetPill.textContent = `Richtig: ${formatSliderVal(q.answer, q.unit)}`;
+        targetPill.classList.remove('hidden');
+      }
+      finishQuestionStep(q, isRight);
+    };
+  }
+
+  function renderMatchQuestion(q) {
+    const grid = document.createElement('div');
+    grid.className = 'match-grid';
+    const leftCol = document.createElement('div');
+    leftCol.className = 'match-col';
+    const rightCol = document.createElement('div');
+    rightCol.className = 'match-col';
+
+    const leftItems = shuffle(q.pairs.map((p, idx) => ({ text: p[0], idx })));
+    const rightItems = shuffle(q.pairs.map((p, idx) => ({ text: p[1], idx })));
+
+    let selLeft = null;
+    let selRight = null;
+    let matchedCount = 0;
+    let mistakes = 0;
+
+    function tryResolvePair() {
+      if (!selLeft || !selRight) return;
+      const lBtn = selLeft;
+      const rBtn = selRight;
+      selLeft = null;
+      selRight = null;
+
+      if (lBtn.dataset.idx === rBtn.dataset.idx) {
+        sfx.tap();
+        lBtn.classList.remove('is-selected');
+        rBtn.classList.remove('is-selected');
+        lBtn.classList.add('is-matched');
+        rBtn.classList.add('is-matched');
+        lBtn.disabled = true;
+        rBtn.disabled = true;
+        matchedCount += 1;
+
+        if (matchedCount === q.pairs.length) {
+          session.answeredCurrent = true;
+          finishQuestionStep(q, mistakes === 0);
+        }
+      } else {
+        mistakes += 1;
+        sfx.wrong();
+        lBtn.classList.remove('is-selected');
+        rBtn.classList.remove('is-selected');
+        lBtn.classList.add('is-flash-wrong');
+        rBtn.classList.add('is-flash-wrong');
+        setTimeout(() => {
+          lBtn.classList.remove('is-flash-wrong');
+          rBtn.classList.remove('is-flash-wrong');
+        }, 320);
+      }
+    }
+
+    leftItems.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'match-btn';
+      btn.dataset.idx = String(item.idx);
+      btn.textContent = item.text;
+      btn.addEventListener('click', () => {
+        if (session.answeredCurrent || btn.disabled) return;
+        sfx.tap();
+        if (selLeft) selLeft.classList.remove('is-selected');
+        if (selLeft === btn) {
+          selLeft = null;
+        } else {
+          selLeft = btn;
+          btn.classList.add('is-selected');
+          tryResolvePair();
+        }
+      });
+      leftCol.appendChild(btn);
+    });
+
+    rightItems.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'match-btn';
+      btn.dataset.idx = String(item.idx);
+      btn.textContent = item.text;
+      btn.addEventListener('click', () => {
+        if (session.answeredCurrent || btn.disabled) return;
+        sfx.tap();
+        if (selRight) selRight.classList.remove('is-selected');
+        if (selRight === btn) {
+          selRight = null;
+        } else {
+          selRight = btn;
+          btn.classList.add('is-selected');
+          tryResolvePair();
+        }
+      });
+      rightCol.appendChild(btn);
+    });
+
+    grid.appendChild(leftCol);
+    grid.appendChild(rightCol);
+    el.optionsContainer.appendChild(grid);
+  }
+
+  function renderOrderQuestion(q) {
+    orderPicked = [];
+    let indexed = q.items.map((text, origIdx) => ({ text, origIdx }));
+    // Shuffle so it doesn't start already solved
+    for (let attempt = 0; attempt < 6; attempt++) {
+      indexed = shuffle(indexed);
+      if (!indexed.every((it, i) => it.origIdx === i)) break;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'order-list';
+    const btnMap = new Map();
+
+    function syncOrderBadges() {
+      btnMap.forEach((btn, origIdx) => {
+        const pos = orderPicked.indexOf(origIdx);
+        const badge = btn.querySelector('.order-badge');
+        if (pos >= 0) {
+          btn.classList.add('is-picked');
+          badge.textContent = String(pos + 1);
+        } else {
+          btn.classList.remove('is-picked');
+          badge.textContent = '';
+        }
+      });
+      el.btnCheckMatrix.disabled = orderPicked.length !== q.items.length;
+    }
+
+    indexed.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'order-btn';
+      btn.innerHTML = `<span class="order-badge"></span><span class="order-txt"></span>`;
+      btn.querySelector('.order-txt').textContent = item.text;
+      btn.addEventListener('click', () => {
+        if (session.answeredCurrent) return;
+        sfx.tap();
+        const existing = orderPicked.indexOf(item.origIdx);
+        if (existing >= 0) {
+          orderPicked.splice(existing, 1);
+        } else {
+          orderPicked.push(item.origIdx);
+        }
+        syncOrderBadges();
+      });
+      btnMap.set(item.origIdx, btn);
+      list.appendChild(btn);
+    });
+
+    el.optionsContainer.appendChild(list);
+
+    el.btnCheckMatrix.classList.remove('hidden');
+    el.btnCheckMatrix.disabled = true;
+    el.btnCheckMatrix.textContent = session.mode === 'exam' ? 'Reihenfolge bestätigen' : 'Reihenfolge prüfen';
+    el.btnCheckMatrix.onclick = () => {
+      if (session.answeredCurrent || orderPicked.length !== q.items.length) return;
+      session.answeredCurrent = true;
+      el.btnCheckMatrix.classList.add('hidden');
+
+      const isRight = orderPicked.every((origIdx, pos) => origIdx === pos);
+
+      if (session.mode !== 'exam') {
+        btnMap.forEach((btn, origIdx) => {
+          btn.disabled = true;
+          btn.classList.remove('is-picked');
+          const pos = orderPicked.indexOf(origIdx);
+          if (pos === origIdx) {
+            btn.classList.add('is-correct');
+          } else {
+            btn.classList.add('is-wrong');
+            const fix = document.createElement('span');
+            fix.className = 'order-fix';
+            fix.textContent = `→ #${origIdx + 1}`;
+            btn.appendChild(fix);
+          }
+        });
+      }
+
+      finishQuestionStep(q, isRight);
+    };
   }
 
   function advanceQuestion() {

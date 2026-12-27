@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duw-lernen-v4';
+const CACHE_NAME = 'duw-lernen-v5';
 const ASSETS = [
   './',
   './index.html',

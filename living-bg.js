@@ -56,7 +56,7 @@
       steam.push({
         phase: Math.random(),
         xOff: (Math.random() - 0.5) * 0.04,
-        drift: 0.012 + Math.random() * 0.015,
+        sway: 0.012 + Math.random() * 0.015,
         size: 10 + Math.random() * 16
       });
     }
@@ -159,9 +159,10 @@
       s.phase = (s.phase + dt * 0.17) % 1;
       const p = s.phase;
       const fade = Math.sin(p * Math.PI);
-      const px = (cxNorm + s.xOff + Math.sin(p * 4.5 + t * 0.8) * s.sway) * w;
+      const px = (cxNorm + s.xOff + Math.sin(p * 4.5 + t * 0.8) * (s.sway || 0.014)) * w;
       const py = (cyNorm - p * 0.34) * h;
       const rad = s.size * (0.8 + p * 1.3);
+      if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(rad) || rad <= 0) continue;
       const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
       grad.addColorStop(0, `rgba(255, 252, 246, ${(0.34 * fade).toFixed(3)})`);
       grad.addColorStop(0.55, `rgba(255, 250, 242, ${(0.14 * fade).toFixed(3)})`);

@@ -1722,5 +1722,752 @@ window.DUW_QUESTIONS = [
     question: 'Beim Ziehen OHNE Zurücklegen sind der erste und der zweite Zug voneinander abhängig.',
     correctBool: true,
     explanation: 'Richtig! Weil eine Murmel fehlt, ändern sich die Wahrscheinlichkeiten für den zweiten Zug.'
+  },
+
+  /* ==================== 10. LÜCKEN-ABDECKUNG AUS ALLEN 12 NOTEBOOKS + LECTURE 07 (12 MC) ==================== */
+  {
+    id: 'stats-17',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'In der Statistik unterscheidet man zwischen griechischen Symbolen wie μ (für alle) und lateinischen wie x̄ (für deine Stichprobe).',
+    question: 'Wie heißen diese beiden Größen in Lecture 07?',
+    options: [
+      'μ = Parameter (Grundgesamtheit), x̄ = Statistik (Stichprobe)',
+      'μ = Statistik (Stichprobe), x̄ = Parameter (Grundgesamtheit)',
+      'Beides sind Ausreißer',
+      'μ ist der Modus, x̄ ist der Median'
+    ],
+    correct: 0,
+    explanation: 'Merkhilfe am Anfangsbuchstaben: Population → Parameter (μ, σ²); Sample → Statistik (x̄, s²).'
+  },
+  {
+    id: 'stats-18',
+    topic: 'stats',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Du fasst erst deine beobachteten 142 Länder zusammen, und ziehst danach Schlüsse auf eine größere Grundgesamtheit.',
+    question: 'Was unterscheidet deskriptive von induktiver (inferential) Statistik?',
+    options: [
+      'Deskriptiv beschreibt vorliegende Daten; Inferential schließt von einer Stichprobe auf die Grundgesamtheit.',
+      'Deskriptiv nutzt nur Diagramme, Inferential nur Python.',
+      'Inferential berechnet nur den Modus.',
+      'Beide Begriffe bedeuten dasselbe.'
+    ],
+    correct: 0,
+    explanation: 'Descriptive statistics = Daten organisieren & zusammenfassen; Inferential statistics = von der Stichprobe auf die größere Population schließen.'
+  },
+  {
+    id: 'stats-19',
+    topic: 'stats',
+    easy: true,
+    image: './assets/rain-window.jpg',
+    scenario: 'Beim IT-Helpdesk möchtest du sicherstellen, dass sowohl Web-Tickets als auch E-Mail-Tickets fair in deiner Stichprobe vertreten sind.',
+    question: 'Welches Stichprobenverfahren zieht zufällig innerhalb jeder einzelnen Gruppe (Schicht)?',
+    options: [
+      'Geschichtete Stichprobe (Stratified Sampling)',
+      'Gelegenheitsstichprobe (Convenience Sampling)',
+      'Vollerhebung',
+      'Feature Engineering'
+    ],
+    correct: 0,
+    explanation: 'Beim Stratified Sampling teilst du erst in relevante Gruppen (z. B. Kanäle oder Schichten) und ziehst dann innerhalb jeder Gruppe zufällig.'
+  },
+  {
+    id: 'stats-20',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'In einer Prüfung erreichst du das 90. Perzentil (P90).',
+    question: 'Was bedeutet das 90. Perzentil laut Lecture 07 wirklich?',
+    options: [
+      'Mindestens 90 % der Teilnehmenden liegen auf oder unter deinem Wert (es heißt NICHT automatisch 90 % richtige Punkte!).',
+      'Du hast garantiert genau 90 von 100 Punkten erreicht.',
+      'Nur 10 % der Aufgaben waren schwer.',
+      'Dein Wert ist genau der Durchschnitt.'
+    ],
+    correct: 0,
+    explanation: 'Ein Perzentil gibt deine Position in den sortierten Daten an – P90 bedeutet „besser/gleich als 90 % der Gruppe“, nicht „90 % Punktzahl“!'
+  },
+  {
+    id: 'stats-21',
+    topic: 'stats',
+    easy: false,
+    image: './assets/study-books.jpg',
+    scenario: 'In Lecture 07 taucht bei der Stichprobenvarianz die Abkürzung „i.i.d.“ auf.',
+    question: 'Wofür steht i.i.d. bei Beobachtungen?',
+    options: [
+      'Unabhängig und identisch verteilt (Independent and Identically Distributed)',
+      'Immer in Datenframes (In Internal DataFrames)',
+      'Intervall- und Index-Daten',
+      'Identische interne Duplikate'
+    ],
+    correct: 0,
+    explanation: 'i.i.d. heißt: Jede Beobachtung ist unabhängig von den anderen und stammt aus derselben zugrunde liegenden Verteilung.'
+  },
+  {
+    id: 'stats-22',
+    topic: 'stats',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Die 12 Helpdesk-Antwortzeiten reichen von mindestens 2 Minuten bis maximal 25 Minuten.',
+    question: 'Wie groß ist die Spannweite (Range) — und was ist ihr Nachteil?',
+    options: [
+      '23 Minuten (25 − 2); sie hängt ausschließlich von den zwei Extremwerten ab.',
+      '27 Minuten (25 + 2); sie ignoriert alle Ausreißer.',
+      '5 Minuten; sie zeigt immer die Mitte.',
+      '12 Minuten; sie entspricht der Anzahl der Tickets.'
+    ],
+    correct: 0,
+    explanation: 'Range = max − min = 23 min. Weil sie nur Minimum und Maximum nutzt, reagiert sie extrem stark auf einzelne Ausreißer.'
+  },
+  {
+    id: 'py-15',
+    topic: 'python',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Du hast my_list = [7, 12, 5, 12] und rufst Methoden darauf auf.',
+    question: 'Welche dieser Listen-Methoden ist NICHT-verändernd (non-mutating)?',
+    options: ['my_list.count(12) — zählt nur, ändert die Liste nicht', 'my_list.sort()', 'my_list.reverse()', 'my_list.remove(12)'],
+    correct: 0,
+    explanation: 'count() und index() lesen nur aus (non-mutating). sort(), reverse(), remove(), append() und extend() verändern die Liste direkt (mutating).'
+  },
+  {
+    id: 'py-16',
+    topic: 'python',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Du willst prüfen, ob „Navid“ und „navid“ derselbe Name sind (Groß-/Kleinschreibung ignorieren).',
+    question: 'Welcher Ausdruck aus Notebook 02 ergibt True?',
+    options: ['name1.upper() == name2.upper()', 'name1 = name2', 'name1 + name2', 'int(name1) == int(name2)'],
+    correct: 0,
+    explanation: 'Mit .upper() (oder .lower()) bringst du beide Strings zuerst auf dieselbe Schreibweise und vergleichst dann mit ==.'
+  },
+  {
+    id: 'py-17',
+    topic: 'python',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Du willst zählen, wie viele Wörter in einem Text vorkommen, und nutzt word_count += 1.',
+    question: 'Wofür ist word_count += 1 die Kurzschreibweise?',
+    options: ['word_count = word_count + 1', 'word_count == 1', 'word_count = 1', 'word_count = word_count * 1'],
+    correct: 0,
+    explanation: '+= ist ein Shorthand-Operator (ebenso -=, *=, /=): Er addiert 1 zum aktuellen Wert und speichert das Ergebnis wieder in der Variable.'
+  },
+  {
+    id: 'py-18',
+    topic: 'python',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Du hast eine verschachtelte Schleife (Nested Loop):',
+    question: 'Wie viele Sterne (*) werden insgesamt gedruckt?',
+    visual: { type: 'code', code: 'for i in range(3):\n    for j in range(2):\n        print("*", end=" ")' },
+    options: ['6 Sterne (3 × 2)', '5 Sterne (3 + 2)', '3 Sterne', '2 Sterne'],
+    correct: 0,
+    explanation: 'Die äußere Schleife läuft 3×, und bei JEDEM Durchlauf läuft die innere Schleife 2× → 3 × 2 = 6 Sterne!'
+  },
+  {
+    id: 'pandas-15',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Du hast die durchschnittliche Rechnung pro Gruppengröße (size = 1, 2, 3, 4, 5, 6) berechnet und willst den Verlauf als Linie zeigen.',
+    question: 'Welcher Pandas-Plot-Befehl zeichnet ein Liniendiagramm?',
+    options: ["avg_bill_by_size.plot(kind='line', marker='o')", "avg_bill_by_size.plot(kind='bar')", 'plt.hist(avg_bill_by_size)', 'sns.countplot(avg_bill_by_size)'],
+    correct: 0,
+    explanation: "Mit .plot(kind='line') zeichnest du eine Verlaufslinie (z. B. über Gruppengröße oder Zeit), mit kind='bar' ein Balkendiagramm."
+  },
+  {
+    id: 'pandas-16',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Du hast eine neue Spalte berechnet und willst deinen fertigen DataFrame df als CSV-Datei speichern.',
+    question: 'Welche Methode speichert df als Datei auf der Festplatte?',
+    options: ["df.to_csv('tips_updated.csv')", "pd.read_csv('tips_updated.csv')", "df.save('tips_updated.csv')", "df.export('tips_updated.csv')"],
+    correct: 0,
+    explanation: 'Merksatz: read_csv() liest ein, to_csv() speichert aus (genauso wie read_html() und to_html()).'
+  },
+
+  /* ==================== 11. NEUER FRAGENTYP: ZAHLEN-REGLER / SCHÄTZEN (10 SLIDER) ==================== */
+  {
+    id: 'sl-1',
+    type: 'slider',
+    topic: 'prob',
+    easy: true,
+    image: './assets/coins.jpg',
+    scenario: 'Du wirfst drei faire Münzen gleichzeitig. Alle 8 Kombinationen sind gleich wahrscheinlich.',
+    question: 'Zieh den Regler auf die Wahrscheinlichkeit (in %) für 3× Kopf:',
+    min: 0,
+    max: 50,
+    step: 0.5,
+    start: 25,
+    answer: 12.5,
+    tolerance: 0.5,
+    unit: ' %',
+    explanation: '1/2 × 1/2 × 1/2 = 1/8 = genau 12,5 %!'
+  },
+  {
+    id: 'sl-2',
+    type: 'slider',
+    topic: 'prob',
+    easy: true,
+    image: './assets/coins.jpg',
+    scenario: 'Du wirfst drei faire Münzen. Die Chance auf gar keinen Kopf (3× Zahl) ist 12,5 %.',
+    question: 'Stell die Wahrscheinlichkeit (in %) für MINDESTENS einmal Kopf ein:',
+    min: 50,
+    max: 100,
+    step: 0.5,
+    start: 70,
+    answer: 87.5,
+    tolerance: 0.5,
+    unit: ' %',
+    explanation: 'Gegenereignis: 100 % − 12,5 % = 87,5 % (= 7/8).'
+  },
+  {
+    id: 'sl-3',
+    type: 'slider',
+    topic: 'prob',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Du wirfst zwei unterscheidbare faire sechsseitige Würfel gleichzeitig.',
+    question: 'Wie viele verschiedene geordnete Würfel-Paare gibt es insgesamt?',
+    min: 6,
+    max: 60,
+    step: 1,
+    start: 20,
+    answer: 36,
+    tolerance: 0,
+    unit: ' Paare',
+    explanation: '6 Möglichkeiten für Würfel 1 × 6 Möglichkeiten für Würfel 2 = 36 Paare.'
+  },
+  {
+    id: 'sl-4',
+    type: 'slider',
+    topic: 'cond',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Im Café trinken 60 Gäste Kaffee; genau 30 davon essen zusätzlich Kuchen.',
+    question: 'Stell P(Kuchen | Kaffee) in Prozent ein:',
+    min: 0,
+    max: 100,
+    step: 5,
+    start: 30,
+    answer: 50,
+    tolerance: 0,
+    unit: ' %',
+    explanation: '30 von den 60 Kaffee-Gästen nehmen Kuchen → 30 / 60 = 50 %.'
+  },
+  {
+    id: 'sl-5',
+    type: 'slider',
+    topic: 'stats',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Fünf sortierte Antwortzeiten am Helpdesk: 2, 4, 5, 6 und 25 Minuten.',
+    question: 'Zieh den Regler genau auf den Median:',
+    min: 1,
+    max: 25,
+    step: 1,
+    start: 10,
+    answer: 5,
+    tolerance: 0,
+    unit: ' Min.',
+    explanation: 'Bei fünf sortierten Werten ist exakt der 3. Wert der Median → 5 Minuten (der Ausreißer 25 ändert nichts).'
+  },
+  {
+    id: 'sl-6',
+    type: 'slider',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'In einem Boxplot reicht die Box von Q1 bis Q3.',
+    question: 'Wie viel Prozent aller sortierten Daten liegen innerhalb dieser Box?',
+    min: 10,
+    max: 90,
+    step: 5,
+    start: 30,
+    answer: 50,
+    tolerance: 0,
+    unit: ' %',
+    explanation: 'Q1 = 25 % und Q3 = 75 % → dazwischen liegen immer genau 75 % − 25 % = 50 % der Daten.'
+  },
+  {
+    id: 'sl-7',
+    type: 'slider',
+    topic: 'stats',
+    easy: false,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Ein Datensatz hat Q1 = 10, Q3 = 20 (also IQR = 10).',
+    question: 'Stell die obere Boxplot-Ausreißergrenze (Q3 + 1,5 × IQR) ein:',
+    min: 20,
+    max: 50,
+    step: 1,
+    start: 28,
+    answer: 35,
+    tolerance: 0,
+    unit: '',
+    explanation: '20 + 1,5 × 10 = 20 + 15 = 35!'
+  },
+  {
+    id: 'sl-8',
+    type: 'slider',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Von 12 Helpdesk-Tickets wurden 7 innerhalb von höchstens 5 Minuten beantwortet.',
+    question: 'Schätze die ECDF F(5) = 7/12 in Prozent (±2 % Toleranz):',
+    min: 10,
+    max: 100,
+    step: 1,
+    start: 40,
+    answer: 58,
+    tolerance: 2,
+    unit: ' %',
+    explanation: '7 geteilt durch 12 sind 0,5833 → rund 58 % der Tickets dauerten ≤ 5 Minuten.'
+  },
+  {
+    id: 'sl-9',
+    type: 'slider',
+    topic: 'python',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'In Python wandelst du eine Kommazahl explizit per int(9.9) um.',
+    question: 'Welchen exakten Zahlenwert liefert int(9.9)?',
+    min: 5,
+    max: 12,
+    step: 1,
+    start: 10,
+    answer: 9,
+    tolerance: 0,
+    unit: '',
+    explanation: 'int() rundet nicht, sondern schneidet alles hinter dem Dezimalpunkt einfach ab → 9!'
+  },
+  {
+    id: 'sl-10',
+    type: 'slider',
+    topic: 'python',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Der Modulo-Operator % gibt den Divisionsrest zurück.',
+    question: 'Stell das Ergebnis von 14 % 4 ein:',
+    min: 0,
+    max: 6,
+    step: 1,
+    start: 3,
+    answer: 2,
+    tolerance: 0,
+    unit: '',
+    explanation: '4 passt dreimal in 14 (= 12), übrig bleibt Rest 2 → 14 % 4 == 2.'
+  },
+
+  /* ==================== 12. NEUER FRAGENTYP: PAARE ZUORDNEN (8 MATCH) ==================== */
+  {
+    id: 'ma-1',
+    type: 'match',
+    topic: 'stats',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Tippe erst links einen Begriff an, dann rechts das passende Beispiel:',
+    question: 'Ordne die 4 Skalenniveaus richtig zu',
+    pairs: [
+      ['Nominal', 'Kontinent (Europa, Asien)'],
+      ['Ordinal', 'Zufriedenheit (niedrig / hoch)'],
+      ['Intervall', 'Temperatur in °C'],
+      ['Verhältnis (Ratio)', 'Antwortzeit in Minuten']
+    ],
+    explanation: 'Nominal = nur Kategorien, Ordinal = Rangfolge, Intervall = Abstände ohne 0-Punkt, Ratio = echter Nullpunkt.'
+  },
+  {
+    id: 'ma-2',
+    type: 'match',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Verbinde jeden Diagrammtyp mit seinem besten Einsatzzweck:',
+    question: 'Welcher Plot gehört wozu?',
+    pairs: [
+      ['Scatterplot', 'Zusammenhang 2 Zahlen'],
+      ['Histogramm', 'Verteilung 1 Zahl (Bins)'],
+      ['Boxplot', 'Streuung & Ausreißer'],
+      ['Countplot', 'Kategorien zählen']
+    ],
+    explanation: 'Scatter (2 Zahlen), Histogramm (1 Zahl in Bins), Boxplot (Quartile & Ausreißer), Countplot (Häufigkeit je Kategorie).'
+  },
+  {
+    id: 'ma-3',
+    type: 'match',
+    topic: 'python',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Verbinde jede Python-Datenstruktur mit ihrer Kern-Eigenschaft:',
+    question: 'Datenstrukturen richtig zuordnen',
+    pairs: [
+      ['list [1, 2]', 'geordnet & veränderbar'],
+      ['tuple (1, 2)', 'unveränderlich (immutable)'],
+      ['set {1, 2}', 'keine Duplikate, kein s[0]'],
+      ['dict {"a": 1}', 'Key → Value Zuordnung']
+    ],
+    explanation: 'Listen sind flexibel, Tupel schreibgeschützt, Sets entfernen Duplikate, Dictionaries verknüpfen eindeutige Keys mit Values.'
+  },
+  {
+    id: 'ma-4',
+    type: 'match',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Verbinde jeden Pandas-Befehl mit dem, was er anzeigt oder tut:',
+    question: 'Pandas-Befehle im Schnellcheck',
+    pairs: [
+      ['df.head()', 'Erste 5 Zeilen'],
+      ['df.info()', 'Typen & Non-Nulls'],
+      ['df.describe()', 'Mean, Std & Quartile'],
+      ['df.loc["NY"]', 'Zeile per Index-Label']
+    ],
+    explanation: 'Diese vier Befehle gehören zu jedem ersten Blick in einen neuen DataFrame!'
+  },
+  {
+    id: 'ma-5',
+    type: 'match',
+    topic: 'prob',
+    easy: true,
+    image: './assets/coins.jpg',
+    scenario: 'Ordne jedem Wahrscheinlichkeits-Begriff die richtige Formel oder das Symbol zu:',
+    question: 'Grundregeln verbinden',
+    pairs: [
+      ['Ergebnismenge', 'Ω = {1, 2, 3, 4, 5, 6}'],
+      ['Gegenereignis', '1 − P(A)'],
+      ['Unabhängig', 'P(A) × P(B)'],
+      ['Bedingt P(A|B)', 'P(A und B) / P(B)']
+    ],
+    explanation: 'Das sind die vier Grundbausteine fast jeder DuW-Wahrscheinlichkeitsaufgabe.'
+  },
+  {
+    id: 'ma-6',
+    type: 'match',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Verbinde jedes statistische Maß mit seiner wichtigsten Eigenschaft:',
+    question: 'Lagemaße & Streuung zuordnen',
+    pairs: [
+      ['Mean (x̄)', 'Empfindlich bei Ausreißern'],
+      ['Median', 'Robust in der Mitte'],
+      ['Modus', 'Auch für Kategorien'],
+      ['IQR', 'Q3 − Q1 (mittlere 50 %)']
+    ],
+    explanation: 'Mean zieht bei Ausreißern mit, Median bleibt stabil, Modus klappt auch bei Wochentagen, IQR misst die Box-Breite.'
+  },
+  {
+    id: 'ma-7',
+    type: 'match',
+    topic: 'python',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Verbinde jeden Python-Operator mit seiner genauen Bedeutung:',
+    question: 'Python-Operatoren zuordnen',
+    pairs: [
+      ['**', 'Potenz (z. B. 2**3 = 8)'],
+      ['%', 'Rest (Modulo)'],
+      ['!=', 'ungleich'],
+      ['+=', 'hochzählen & speichern']
+    ],
+    explanation: '** potenziert, % liefert den Rest, != prüft auf Ungleichheit, += ist die Kurzform für x = x + ...'
+  },
+  {
+    id: 'ma-8',
+    type: 'match',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Für eine 3×3-NumPy-Matrix arr: Verbinde Code und Bedeutung:',
+    question: 'NumPy-Ausdrücke zuordnen',
+    pairs: [
+      ['arr.shape', '(3, 3) — Zeilen & Spalten'],
+      ['arr[:, 1]', 'Ganze mittlere Spalte'],
+      ['arr[0, :]', 'Ganze oberste Zeile'],
+      ['arr ** 2', 'Jedes Element quadrieren']
+    ],
+    explanation: 'Immer erst Zeile, dann Spalte – und Rechenoperationen laufen bei NumPy automatisch elementweise.'
+  },
+
+  /* ==================== 13. NEUER FRAGENTYP: REIHENFOLGE SORTIEREN (8 ORDER) ==================== */
+  {
+    id: 'or-1',
+    type: 'order',
+    topic: 'stats',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Tippe die 4 Skalenniveaus in der richtigen Reihenfolge an (von einfach → reichhaltig):',
+    question: 'Bringe die Skalenniveaus in die richtige Reihenfolge',
+    items: ['Nominal (nur Kategorien)', 'Ordinal (Rangfolge)', 'Intervall (Abstände, °C)', 'Verhältnis / Ratio (echter 0-Punkt)'],
+    explanation: 'Jede Stufe baut auf der vorigen auf: Nominal → Ordinal → Intervall → Verhältnis (Ratio).'
+  },
+  {
+    id: 'or-2',
+    type: 'order',
+    topic: 'python',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Tippe die Operatoren von HÖCHSTER Priorität (1) zu NIEDRIGSTER Priorität (4) an:',
+    question: 'Operator-Rangfolge beim Rechnen',
+    items: ['Klammern ()', 'Potenz **', 'Multiplikation / Division * /', 'Addition / Subtraktion + −'],
+    explanation: 'Genau wie in Mathe: erst Klammern, dann Potenzen, dann Punkt- vor Strichrechnung.'
+  },
+  {
+    id: 'or-3',
+    type: 'order',
+    topic: 'python',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Tippe die Booleschen Operatoren von HÖCHSTER (1) zu NIEDRIGSTER (4) Priorität an:',
+    question: 'Reihenfolge in der Booleschen Logik',
+    items: ['Vergleiche (==, <, in)', 'not', 'and', 'or'],
+    explanation: 'Vergleiche zuerst, dann not, dann and, ganz am Schluss or – deshalb gilt: True and False or True == True!'
+  },
+  {
+    id: 'or-4',
+    type: 'order',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Tippe die 3 Python-Modul-Ebenen von Stufe 1 (sofort da) bis Stufe 3 (erst installieren) an:',
+    question: 'Die 3 Ebenen von Python-Paketen',
+    items: ['Built-in ohne Import (print, max)', 'Standard-Library mit Import (random, os)', '3rd-Party installieren & importieren (numpy, pandas)'],
+    explanation: 'Built-ins sind immer da, Standard-Module liegen bei Python bei, Drittanbieter-Pakete wie NumPy/Pandas installiert man extra.'
+  },
+  {
+    id: 'or-5',
+    type: 'order',
+    topic: 'python',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Bringe die 4 Zeilen zum Finden des Maximums einer Liste x in die richtige Reihenfolge:',
+    question: 'Maximum-Algorithmus zusammensetzen',
+    items: ['max_val = 0', 'for element in x:', '    if max_val < element:', '        max_val = element'],
+    explanation: 'Erst Startwert setzen, dann über die Liste loopen, vergleichen und bei größerem Wert aktualisieren.'
+  },
+  {
+    id: 'or-6',
+    type: 'order',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Tippe die Schritte zum Bestimmen von Ausreißern per Boxplot in der richtigen Reihenfolge an:',
+    question: 'So findest du potenzielle Ausreißer',
+    items: ['Q1 (25 %) und Q3 (75 %) ablesen', 'IQR = Q3 − Q1 berechnen', 'Grenzen Q1 − 1,5·IQR und Q3 + 1,5·IQR bilden', 'Werte außerhalb zuerst inhaltlich prüfen'],
+    explanation: 'Erst Quartile → dann IQR → dann die 1,5·IQR-Grenzen → und auffällige Werte immer erst untersuchen, nicht blind löschen!'
+  },
+  {
+    id: 'or-7',
+    type: 'order',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Tippe die 3 Schritte an, um eine CSV-Datei in Pandas pro Tag auszuwerten:',
+    question: 'Typischer Pandas-Workflow',
+    items: ['import pandas as pd', "df = pd.read_csv('tips.csv')", "df.groupby('day')['total_bill'].mean()"],
+    explanation: 'Erst Pandas importieren, dann CSV in einen DataFrame laden, dann mit groupby() auswerten.'
+  },
+  {
+    id: 'or-8',
+    type: 'order',
+    topic: 'cond',
+    easy: false,
+    image: './assets/rain-window.jpg',
+    scenario: 'Tippe die Schritte an, um P(A | B) aus einer Kontingenztabelle abzulesen:',
+    question: 'Bedingte Wahrscheinlichkeit aus einer Tabelle',
+    items: ['Bedingung B nach dem Strich „|“ identifizieren', 'Randsumme der Gruppe B als Nenner ablesen', 'Schnittmenge „A und B“ als Zähler ablesen', 'Zähler durch Nenner teilen'],
+    explanation: 'Immer zuerst prüfen, was nach dem Strich steht – das bestimmt deinen Nenner!'
+  },
+
+  /* ==================== 14. NEUER FRAGENTYP: KONTINGENZTABELLE ANTIPPEN (6 TABLE_TAP) ==================== */
+  {
+    id: 'tt-1',
+    type: 'table_tap',
+    topic: 'cond',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Tippe direkt die passende Zahl in der Café-Kontingenztabelle an:',
+    question: 'Welche Zelle ist die Schnittmenge „Kaffee UND Kuchen“?',
+    headers: ['', 'Kaffee', 'Kein Kaffee', 'Summe'],
+    rows: [
+      ['Kuchen', '30', '10', '40'],
+      ['Kein Kuchen', '30', '30', '60'],
+      ['Summe', '60', '40', '100']
+    ],
+    targetCells: ['0-1'],
+    explanation: 'Zeile „Kuchen“ und Spalte „Kaffee“ treffen sich oben links bei 30!'
+  },
+  {
+    id: 'tt-2',
+    type: 'table_tap',
+    topic: 'cond',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Du möchtest P(Kuchen | Kaffee) berechnen.',
+    question: 'Tippe die Zelle an, die im NENNER (unten im Bruch) steht:',
+    headers: ['', 'Kaffee', 'Kein Kaffee', 'Summe'],
+    rows: [
+      ['Kuchen', '30', '10', '40'],
+      ['Kein Kuchen', '30', '30', '60'],
+      ['Summe', '60', '40', '100']
+    ],
+    targetCells: ['2-1'],
+    explanation: 'Die Bedingung „gegeben Kaffee“ schränkt auf alle 60 Kaffee-Gäste ein → Spaltensumme 60!'
+  },
+  {
+    id: 'tt-3',
+    type: 'table_tap',
+    topic: 'cond',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Jetzt drehen wir es um: Du möchtest P(Kaffee | Kuchen) berechnen.',
+    question: 'Tippe die Zelle an, die jetzt im NENNER steht:',
+    headers: ['', 'Kaffee', 'Kein Kaffee', 'Summe'],
+    rows: [
+      ['Kuchen', '30', '10', '40'],
+      ['Kein Kuchen', '30', '30', '60'],
+      ['Summe', '60', '40', '100']
+    ],
+    targetCells: ['0-3'],
+    explanation: 'Gegeben „Kuchen“ zählen nur die 40 Kuchen-Gäste → Zeilensumme 40!'
+  },
+  {
+    id: 'tt-4',
+    type: 'table_tap',
+    topic: 'cond',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: '100 handgeschriebene Ziffern (Notebook 11 vereinfacht):',
+    question: 'Tippe die Anzahl der Bilder an, die KEINE 8 sind UND KEINE hohe Tinte haben:',
+    headers: ['', 'Hohe Tinte', 'Wenig Tinte', 'Summe'],
+    rows: [
+      ['Ziffer 8', '6', '4', '10'],
+      ['Nicht 8', '36', '54', '90'],
+      ['Summe', '42', '58', '100']
+    ],
+    targetCells: ['1-2'],
+    explanation: 'Zeile „Nicht 8“ und Spalte „Wenig Tinte“ treffen sich bei 54.'
+  },
+  {
+    id: 'tt-5',
+    type: 'table_tap',
+    topic: 'cond',
+    easy: true,
+    image: './assets/handwriting.jpg',
+    scenario: 'Nochmal unsere 100 handgeschriebenen Ziffern:',
+    question: 'Tippe die Zelle an, die den Nenner für P(Ziffer 8 | Hohe Tinte) bildet:',
+    headers: ['', 'Hohe Tinte', 'Wenig Tinte', 'Summe'],
+    rows: [
+      ['Ziffer 8', '6', '4', '10'],
+      ['Nicht 8', '36', '54', '90'],
+      ['Summe', '42', '58', '100']
+    ],
+    targetCells: ['2-1'],
+    explanation: 'Gegeben „Hohe Tinte“ schauen wir nur auf die 42 Bilder mit hoher Tinte (P = 6/42 ≈ 14,3 %)!'
+  },
+  {
+    id: 'tt-6',
+    type: 'table_tap',
+    topic: 'cond',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'In einer Kontingenztabelle stehen die Gesamtzahlen am Rand.',
+    question: 'Tippe BEIDE Zeilen-Randhäufigkeiten (für Kuchen und Kein Kuchen) an:',
+    headers: ['', 'Kaffee', 'Kein Kaffee', 'Summe'],
+    rows: [
+      ['Kuchen', '30', '10', '40'],
+      ['Kein Kuchen', '30', '30', '60'],
+      ['Summe', '60', '40', '100']
+    ],
+    targetCells: ['0-3', '1-3'],
+    explanation: '40 (Kuchen gesamt) und 60 (Kein Kuchen gesamt) sind die Randhäufigkeiten der beiden Zeilen (zusammen 100).'
+  },
+
+  /* ==================== 15. NOCH 6 CODE- & FORMEL-LÜCKEN (CODE_FILL) ==================== */
+  {
+    id: 'cf-11',
+    type: 'code_fill',
+    topic: 'python',
+    easy: true,
+    image: './assets/dice.jpg',
+    scenario: 'Du möchtest prüfen, ob 13 NICHT in deiner Liste list_of_numbers vorkommt:',
+    question: 'Welche zwei Wörter gehören in die Lücke?',
+    codeBefore: 'if 13 ',
+    codeAfter: ' list_of_numbers:',
+    options: ['not in', 'no in', '!= in', 'outside'],
+    correct: 0,
+    explanation: 'In Python prüft man Mitgliedschaft super lesbar mit „in“ oder „not in“.'
+  },
+  {
+    id: 'cf-12',
+    type: 'code_fill',
+    topic: 'python',
+    easy: true,
+    image: './assets/study-books.jpg',
+    scenario: 'Du willst 2 hoch 3 (also 8) in Python berechnen:',
+    question: 'Welcher Operator gehört in die Lücke?',
+    codeBefore: 'ergebnis = 2 ',
+    codeAfter: ' 3  # ergibt 8',
+    options: ['**', '^', '*', '//'],
+    correct: 0,
+    explanation: 'In Python ist der Potenz-Operator ein doppelter Stern „**“ (nicht „^“!).'
+  },
+  {
+    id: 'cf-13',
+    type: 'code_fill',
+    topic: 'numpy',
+    easy: true,
+    image: './assets/grid-tiles.jpg',
+    scenario: 'Du willst aus einer 2D-NumPy-Matrix arr die GESAMTE zweite Spalte (Index 1) holen:',
+    question: 'Was steht vor dem Komma?',
+    codeBefore: 'spalte = arr[',
+    codeAfter: ', 1]',
+    options: [':', '0', 'all', '*'],
+    correct: 0,
+    explanation: 'Ein Doppelpunkt „:“ allein bedeutet in NumPy „alle Elemente entlang dieser Achse“.'
+  },
+  {
+    id: 'cf-14',
+    type: 'code_fill',
+    topic: 'pandas',
+    easy: true,
+    image: './assets/cafe.jpg',
+    scenario: 'Du möchtest eine CSV-Datei in einen DataFrame einlesen:',
+    question: 'Welche Funktion von pd fehlt hier?',
+    codeBefore: 'df = pd.',
+    codeAfter: "('tips.csv')",
+    options: ['read_csv', 'open_csv', 'load_csv', 'to_csv'],
+    correct: 0,
+    explanation: 'pd.read_csv() liest eine CSV-Datei als DataFrame ein (to_csv() speichert sie dagegen ab).'
+  },
+  {
+    id: 'cf-15',
+    type: 'code_fill',
+    topic: 'stats',
+    easy: true,
+    image: './assets/atlas-globe.jpg',
+    scenario: 'Du willst den häufigsten Wochentag (Modus) in Pandas auslesen:',
+    question: 'Welche Methode gehört in die Lücke?',
+    codeBefore: "df['day'].",
+    codeAfter: '()[0]',
+    options: ['mode', 'mean', 'median', 'top'],
+    correct: 0,
+    explanation: "df['day'].mode()[0] liefert den häufigsten Wert (Modus) – auch für Text-Kategorien!"
+  },
+  {
+    id: 'cf-16',
+    type: 'code_fill',
+    topic: 'prob',
+    easy: true,
+    image: './assets/coins.jpg',
+    scenario: 'Vervollständige die Additionsregel, damit die Schnittmenge nicht doppelt gezählt wird:',
+    question: 'Welches Rechenzeichen steht vor P(A und B)?',
+    codeBefore: 'P(A oder B) = P(A) + P(B) ',
+    codeAfter: ' P(A und B)',
+    options: ['−', '+', '×', '÷'],
+    correct: 0,
+    explanation: 'Die gemeinsamen Fälle (A und B) werden einmal abgezogen, sonst wären sie doppelt gezählt.'
   }
 ];
